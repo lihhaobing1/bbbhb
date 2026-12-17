@@ -4,234 +4,187 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#b91c1c" />
-<title>AI 笔杆子修炼营 · 公文提示词六关</title>
+<title>公文提示词助手 · 会生成，也会教</title>
 <style>
   :root {
-    --ink: #1c1917;
-    --ink-60: rgba(28, 25, 23, 0.6);
-    --ink-40: rgba(28, 25, 23, 0.4);
-    --ink-15: rgba(28, 25, 23, 0.12);
-    --paper: #faf6ee;
-    --red: #b91c1c;
-    --red-dark: #991b1b;
-    --red-soft: #fee2e2;
-    --green: #059669;
-    --green-soft: #d1fae5;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --radius: 14px;
+    --ink: #1c1917; --ink-60: rgba(28,25,23,.62); --ink-40: rgba(28,25,23,.42); --ink-15: rgba(28,25,23,.12);
+    --paper: #faf6ee; --red: #b91c1c; --red-dark: #991b1b; --red-soft: #fee2e2;
+    --green: #059669; --green-soft: #d1fae5; --amber: #d97706; --amber-soft: #fef3c7;
     --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "PingFang SC", serif;
     --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); line-height: 1.6; padding-bottom: 72px; }
-  @media (min-width: 760px) { body { padding-bottom: 0; } }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); line-height: 1.6; }
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; cursor: pointer; }
   input, textarea, select { font-family: inherit; }
   .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
   @media (min-width: 760px) { .wrap { padding: 0 24px; } }
-  .card { background: #fff; border: 1px solid var(--ink-15); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(28,25,23,0.04); }
+  .card { background: #fff; border: 1px solid var(--ink-15); border-radius: 14px; }
 
-  /* ---------- 顶部导航 ---------- */
-  .nav { position: sticky; top: 0; z-index: 40; background: rgba(250, 246, 238, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--red-soft); }
-  .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+  .top { position: sticky; top: 0; z-index: 40; background: rgba(250,246,238,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--red-soft); }
+  .top-in { display: flex; align-items: center; justify-content: space-between; height: 54px; }
   .brand { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-weight: 700; font-size: 16px; }
-  .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center; }
-  .nav-right { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-60); }
-  .pbar { width: 80px; height: 6px; border-radius: 999px; background: var(--ink-15); overflow: hidden; }
-  .pbar i { display: block; height: 100%; width: 0; background: var(--red); transition: width .5s; }
-  @media (min-width: 760px) { .pbar { width: 120px; } }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center; }
+  .logo .ic { width: 16px; height: 16px; }
   .help-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ink-15); background: #fff; color: var(--red); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
-  .nav-links { display: flex; gap: 4px; overflow-x: auto; padding: 0 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .nav-links::-webkit-scrollbar { display: none; }
-  @media (min-width: 760px) { .nav-links { padding: 0 24px 10px; } }
-  .nav-links a { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--ink-60); white-space: nowrap; }
-  .nav-links a.on { background: var(--red); color: #fff; }
-  .nav-links a .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-15); }
-  .nav-links a.done .dot { background: #34d399; }
-  .nav-links a.on .dot { background: rgba(255,255,255,0.6); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-60); font-size: 14px; font-weight: 600; min-height: 42px; white-space: nowrap; }
+  .tab.on { color: var(--red); border-bottom-color: var(--red); }
+  @media (min-width: 760px) { .tab { font-size: 15px; padding: 10px 22px; } }
 
-  /* ---------- 首页 ---------- */
-  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--red-soft); }
-  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 15% 10%, rgba(185,28,28,0.08), transparent 45%), radial-gradient(circle at 90% 85%, rgba(217,119,6,0.10), transparent 45%); }
-  .hero-in { position: relative; padding: 36px 0 40px; display: grid; gap: 32px; }
-  @media (min-width: 900px) { .hero-in { grid-template-columns: 1.1fr 0.9fr; align-items: center; padding: 64px 0 72px; gap: 48px; } }
-  .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--red-soft); background: #fff; padding: 5px 10px; border-radius: 999px; font-size: 12px; color: var(--red); }
-  .badge .live { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
-  .hero h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(30px, 6vw, 56px); line-height: 1.2; margin: 16px 0 0; letter-spacing: -0.5px; }
-  .hero h1 em { font-style: normal; color: var(--red); }
-  .hero p.lead { font-size: 15px; color: var(--ink-60); margin: 16px 0 0; max-width: 520px; }
-  @media (min-width: 760px) { .hero p.lead { font-size: 17px; } }
-  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--red); color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 8px 20px rgba(185,28,28,0.2); transition: transform .1s, background .2s; }
-  .btn:active { transform: scale(.97); }
-  .btn:hover { background: var(--red-dark); }
-  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink-15); box-shadow: none; }
-  .btn.sm { min-height: 34px; padding: 0 12px; font-size: 12px; box-shadow: none; }
-  .btn.red-line { background: #fff; color: var(--red); border: 1px solid var(--red-soft); }
-  .type-box { border: 1px solid var(--ink-15); background: #fff; border-radius: 999px; padding: 10px 14px; font-size: 13px; color: var(--ink-60); }
-  .type-box b { font-family: var(--serif); color: var(--red); font-size: 15px; }
-  .caret { display: inline-block; width: 2px; height: 14px; background: var(--red); vertical-align: -2px; margin-left: 2px; animation: pulse 1s infinite; }
-  .notice { position: relative; background: #fff; border: 1px solid var(--ink-15); border-radius: 12px; padding: 24px; box-shadow: 0 20px 40px rgba(28,25,23,0.12); transform: rotate(1deg); max-width: 440px; margin: 0 auto; width: 100%; }
-  .notice h3 { margin: 0 0 6px; text-align: center; font-family: var(--serif); font-weight: 900; font-size: 22px; letter-spacing: 6px; color: var(--red); border-bottom: 4px solid var(--red); padding-bottom: 10px; }
-  .notice .no { text-align: center; font-size: 12px; color: var(--ink-40); margin-bottom: 14px; }
-  .notice ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-  .notice li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--ink-15); border-radius: 10px; background: var(--paper); font-size: 14px; }
-  .notice li .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; font-family: var(--serif); font-weight: 700; font-size: 12px; flex-shrink: 0; }
-  .notice li.done .n { background: var(--green); }
-  .notice li small { margin-left: auto; color: var(--ink-40); font-size: 11px; }
-  @media (max-width: 420px) { .notice li small { display: none; } }
-  .seal { position: absolute; right: -10px; top: -14px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid rgba(185,28,28,0.75); background: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 11px; font-weight: 900; line-height: 1.2; color: rgba(185,28,28,0.8); transform: rotate(12deg); text-align: center; }
-  .feats { display: grid; gap: 12px; margin-top: 36px; }
-  @media (min-width: 760px) { .feats { grid-template-columns: repeat(3, 1fr); } }
-  .feat { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: rgba(255,255,255,0.7); }
-  .feat .fi { width: 36px; height: 36px; border-radius: 9px; background: var(--red-soft); color: var(--red); display: grid; place-items: center; flex-shrink: 0; }
-  .feat b { font-family: var(--serif); display: block; font-size: 15px; }
-  .feat span { font-size: 12px; color: var(--ink-60); }
-
-  /* ---------- 关卡 ---------- */
-  .stage { padding: 44px 0; scroll-margin-top: 110px; border-top: 1px solid rgba(254,226,226,0.8); }
-  @media (min-width: 760px) { .stage { padding: 64px 0; scroll-margin-top: 120px; } }
-  .stage-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .tag { display: inline-flex; align-items: center; gap: 6px; background: var(--red); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
-  .stage-head h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 4vw, 34px); margin: 8px 0 2px; }
-  .stage-head p { margin: 0; color: var(--ink-60); font-size: 13px; }
-  .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--ink-15); background: #fff; color: var(--ink-40); transition: all .4s; }
-  .status.done { background: var(--red); border-color: var(--red); color: #fff; }
-  .howto { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--amber-soft); border: 1px solid #fde68a; color: #78350f; font-size: 13px; margin-bottom: 20px; }
+  main { padding: 20px 0 48px; }
+  @media (min-width: 760px) { main { padding: 32px 0 64px; } }
+  .panel { display: none; }
+  .panel.on { display: block; animation: fade .3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .ph { margin-bottom: 16px; }
+  .ph h1 { font-family: var(--serif); font-size: clamp(22px, 4vw, 30px); margin: 0; font-weight: 700; }
+  .ph p { margin: 4px 0 0; font-size: 14px; color: var(--ink-60); }
+  .howto { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--amber-soft); border: 1px solid #fde68a; color: #78350f; font-size: 13px; margin-bottom: 18px; }
   .howto .ic { margin-top: 3px; color: var(--amber); }
-  .pass-box { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; font-size: 12px; color: var(--ink-60); }
-  .pass-box .pn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-15); color: var(--ink-60); font-weight: 700; font-size: 12px; flex-shrink: 0; }
-  .pass-box.done .pn { background: var(--green); color: #fff; }
 
-  /* 第一关 */
-  .blocks { display: grid; gap: 8px; grid-template-columns: repeat(5, 1fr); margin-bottom: 20px; }
-  .block { position: relative; border: 2px dashed var(--ink-15); background: #fff; border-radius: 12px; padding: 10px 8px; color: var(--ink-40); transition: all .3s; text-align: center; }
-  .block.on { border-style: solid; border-color: var(--red); background: var(--red); color: #fff; box-shadow: 0 8px 16px rgba(185,28,28,0.2); }
-  .block .ic { width: 16px; height: 16px; }
-  .block b { display: block; font-family: var(--serif); font-size: 12px; margin-top: 4px; }
-  .block i { display: block; font-style: normal; font-size: 10px; opacity: .75; margin-top: 2px; }
-  @media (max-width: 520px) { .block i { display: none; } }
-  .builder { display: grid; gap: 20px; }
-  @media (min-width: 900px) { .builder { grid-template-columns: 1fr 1fr; align-items: start; } .preview-stick { position: sticky; top: 130px; } }
-  .panel { padding: 20px; }
-  @media (max-width: 520px) { .panel { padding: 16px; } }
-  .panel h3 { margin: 0; font-family: var(--serif); font-size: 17px; }
-  .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
-  .link-btn { background: none; border: 0; color: var(--red); font-size: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; min-height: 32px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--red); color: #fff; font-weight: 600; font-size: 14px; transition: transform .1s, background .2s; }
+  .btn:hover { background: var(--red-dark); }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink-15); }
+  .btn.sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn.lite { background: #fff; color: var(--red); border: 1px solid var(--red-soft); }
+  .link-btn { background: none; border: 0; color: var(--red); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; min-height: 32px; }
   .link-btn:hover { text-decoration: underline; }
-  .field { display: block; margin-bottom: 14px; }
-  .field > span { display: block; font-size: 12px; font-weight: 600; color: var(--ink-60); margin-bottom: 5px; }
-  .field small { display: block; font-size: 11px; color: var(--ink-40); margin-top: 4px; }
+
+  /* 生成提示词 */
+  .gen { display: grid; gap: 18px; }
+  @media (min-width: 900px) { .gen { grid-template-columns: 1fr 1fr; align-items: start; } .gen .right { position: sticky; top: 120px; } }
+  .form { padding: 18px; }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--ink-60); margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; }
+  .lbl small { font-weight: 400; color: var(--ink-40); }
+  .field { margin-bottom: 14px; }
   .inp { width: 100%; border: 1px solid var(--ink-15); border-radius: 10px; padding: 10px 12px; font-size: 16px; background: #fff; color: var(--ink); outline: none; transition: border .2s, box-shadow .2s; }
-  .inp:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(185,28,28,0.1); }
-  textarea.inp { resize: vertical; min-height: 72px; line-height: 1.6; }
-  .inp[readonly] { background: var(--paper); color: var(--ink-60); }
-  .row2 { display: grid; gap: 12px; }
-  @media (min-width: 520px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  .inp:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(185,28,28,.1); }
+  textarea.inp { resize: vertical; min-height: 64px; line-height: 1.6; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 1px solid var(--ink-15); background: #fff; color: var(--ink-60); padding: 8px 12px; border-radius: 999px; font-size: 13px; min-height: 36px; }
+  .chip { border: 1px solid var(--ink-15); background: #fff; color: var(--ink-60); padding: 8px 12px; border-radius: 999px; font-size: 13px; min-height: 38px; }
   .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
-  .preview { overflow: hidden; border-radius: 14px; border: 1px solid var(--ink-15); background: #fff; box-shadow: 0 12px 30px rgba(28,25,23,0.08); }
+  .switches { display: grid; gap: 8px; }
+  @media (min-width: 520px) { .switches { grid-template-columns: 1fr 1fr; } }
+  .sw { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ink-15); border-radius: 10px; background: var(--paper); cursor: pointer; font-size: 13px; min-height: 46px; }
+  .sw input { width: 18px; height: 18px; accent-color: var(--red); margin: 0; flex-shrink: 0; }
+  .sw:has(input:checked) { border-color: var(--red); background: #fff5f5; }
+  .preview { overflow: hidden; border-radius: 14px; border: 1px solid var(--ink-15); background: #fff; box-shadow: 0 12px 30px rgba(28,25,23,.08); }
   .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 2px solid var(--red); }
   .preview-head b { font-family: var(--serif); color: var(--red); font-size: 14px; }
-  .preview pre { margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word; font-family: var(--serif); font-size: 14px; line-height: 1.9; color: var(--ink); background: var(--paper); }
+  .preview pre { margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word; font-family: var(--serif); font-size: 14px; line-height: 1.9; background: var(--paper); }
   .preview-foot { padding: 10px 16px; font-size: 12px; color: var(--ink-60); border-top: 1px solid var(--ink-15); }
-  .tip-box { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 12px; color: var(--ink-60); background: var(--amber-soft); border: 1px solid #fde68a; }
+  .tip-box { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 12px; color: var(--ink-60); background: var(--amber-soft); border: 1px solid #fde68a; }
   .tip-box.ok { background: var(--green-soft); border-color: #a7f3d0; }
   .tip-box .ic { color: var(--amber); }
   .tip-box.ok .ic { color: var(--green); }
 
-  /* 第二关 */
+  /* 文种模板 */
   .docs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
   .docs::-webkit-scrollbar { display: none; }
   @media (min-width: 900px) { .docs { display: grid; grid-template-columns: repeat(9, 1fr); overflow: visible; } }
-  .doc-btn { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; color: var(--ink); text-align: left; min-height: 56px; }
+  .doc-btn { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; color: var(--ink); text-align: left; min-height: 56px; }
   .doc-btn b { font-family: var(--serif); font-size: 15px; }
   .doc-btn small { font-size: 11px; color: var(--ink-40); }
-  .doc-btn.on { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 8px 16px rgba(185,28,28,0.2); }
-  .doc-btn.on small { color: rgba(255,255,255,0.7); }
-  .doc-card { overflow: hidden; border-radius: var(--radius); background: #fff; border: 1px solid var(--ink-15); }
+  .doc-btn.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .doc-btn.on small { color: rgba(255,255,255,.7); }
+  .doc-card { overflow: hidden; }
   .doc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; border-bottom: 4px solid var(--red); }
   .doc-head h3 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 900; }
   .doc-head p { margin: 2px 0 0; font-size: 12px; color: var(--ink-40); }
-  .doc-body { display: grid; gap: 20px; padding: 20px; }
+  .doc-body { display: grid; gap: 18px; padding: 18px; }
   @media (min-width: 760px) { .doc-body { grid-template-columns: 1fr 1fr; } }
-  .lbl { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--ink-40); margin-bottom: 8px; }
   .doc-body pre { margin: 0; padding: 14px; border-radius: 12px; background: var(--paper); white-space: pre-wrap; word-break: break-word; font-family: var(--serif); font-size: 14px; line-height: 1.8; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .steps li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--ink-15); background: #fff; font-size: 14px; }
+  .steps li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--ink-15); background: var(--paper); font-size: 14px; }
   .steps li i { width: 22px; height: 22px; border-radius: 50%; background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-weight: 700; font-size: 11px; flex-shrink: 0; }
-  .ending { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--red-soft); color: var(--red); font-size: 12px; display: flex; align-items: flex-start; gap: 6px; }
-  .ending .ic { width: 14px; height: 14px; margin-top: 2px; }
-  .doc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--ink-15); background: var(--paper); font-size: 12px; color: var(--ink-60); }
+  .note { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--amber-soft); color: #78350f; font-size: 12px; }
+  .note .ic { width: 14px; height: 14px; margin-top: 3px; }
+  .note.red { background: var(--red-soft); color: var(--red); }
 
-  /* 第三关 */
-  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  @media (min-width: 760px) { .tabs { flex-wrap: wrap; overflow: visible; } }
-  .tab { flex-shrink: 0; border: 1px solid var(--ink-15); background: #fff; color: var(--ink-60); padding: 9px 14px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; }
-  .tab.on { background: var(--red); border-color: var(--red); color: #fff; }
-  .tab .ic { width: 14px; height: 14px; color: #34d399; }
-  .tab-panel { margin-top: 14px; padding: 20px; }
-  .grid2 { display: grid; gap: 20px; }
-  @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-  .lvl { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; text-align: left; margin-bottom: 8px; }
-  .lvl.on { border-color: var(--red); background: #fff5f5; }
-  .lvl .ln { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; flex-shrink: 0; }
-  .lvl small { display: block; font-size: 11px; color: var(--ink-40); }
-  .lvl b { font-family: var(--serif); font-size: 17px; }
-  .lvl em { font-style: normal; font-size: 11px; color: var(--ink-40); margin-left: auto; text-align: right; }
-  .demo { border-radius: 12px; background: var(--paper); padding: 16px; font-family: var(--serif); font-size: 14px; line-height: 2.1; color: var(--ink-60); }
-  .demo .t { text-align: center; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-  .demo span.hl { background: var(--red); color: #fff; border-radius: 4px; padding: 0 4px; }
-  .struct { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .struct li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ink-15); background: var(--paper); font-size: 13px; }
-  .struct li b { width: 44px; flex-shrink: 0; font-family: var(--serif); color: var(--red); }
-  .struct li small { color: var(--ink-40); margin-left: 6px; }
-  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--serif); }
-  .chain span { background: var(--red); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 14px; }
-  .chain em { color: var(--ink-40); font-style: normal; }
-  .elems { display: grid; gap: 10px; }
-  @media (min-width: 600px) { .elems { grid-template-columns: repeat(4, 1fr); } }
-  .elem { padding: 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--ink-15); }
-  .elem small { font-size: 11px; color: var(--ink-40); }
-  .elem b { display: block; font-family: var(--serif); font-size: 22px; color: var(--red); }
-  .elem span { font-size: 13px; font-weight: 600; display: block; }
-  .elem i { font-style: normal; font-size: 12px; color: var(--ink-60); }
-  .dark-pre { margin: 0; padding: 14px; border-radius: 12px; background: var(--ink); color: var(--paper); font-family: var(--serif); font-size: 13px; line-height: 1.9; white-space: pre-wrap; }
-  .fourwords { display: flex; flex-wrap: wrap; gap: 8px; }
-  .fourwords span { padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--red-soft); color: var(--red); font-family: var(--serif); font-size: 13px; }
-  .phrases { display: grid; gap: 16px; }
-  @media (min-width: 760px) { .phrases { grid-template-columns: 1fr 1fr; } }
-  .ph-cat { font-size: 12px; font-weight: 600; color: var(--ink-40); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .ph-cat::before, .ph-cat::after { content: ""; height: 1px; background: var(--ink-15); flex: 1; }
-  .ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ink-15); background: var(--paper); text-align: left; font-family: var(--serif); font-size: 14px; color: var(--ink); margin-bottom: 6px; }
-  .ph:hover { border-color: var(--red); }
-  .ph small { font-family: var(--sans); font-size: 11px; color: var(--ink-40); white-space: nowrap; }
-  .flips { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
-  @media (min-width: 760px) { .flips { grid-template-columns: repeat(4, 1fr); } }
-  .flip { perspective: 1000px; height: 120px; background: none; border: 0; padding: 0; }
-  .flip-in { position: relative; width: 100%; height: 100%; transition: transform .5s; transform-style: preserve-3d; }
-  .flip.on .flip-in { transform: rotateY(180deg); }
-  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--serif); font-size: 14px; }
-  .face small { font-family: var(--sans); font-size: 10px; opacity: .7; }
-  .face.front { background: #fff; border: 1px solid var(--ink-15); color: var(--ink); }
-  .face.front b { text-decoration: line-through; text-decoration-color: rgba(185,28,28,0.6); }
-  .face.back { background: var(--red); color: #fff; transform: rotateY(180deg); }
-  table.fonts { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 12px; overflow: hidden; }
-  .fonts th { text-align: left; background: var(--red-soft); color: var(--red); padding: 8px 10px; font-size: 11px; font-weight: 600; }
-  .fonts td { padding: 8px 10px; border-top: 1px solid var(--ink-15); color: var(--ink-60); }
-  .fonts td:first-child { color: var(--ink); font-weight: 600; }
-  .plain { border-radius: 12px; background: var(--paper); padding: 16px; font-size: 14px; color: var(--ink-60); }
-  .plain ul { margin: 6px 0 0; padding-left: 18px; }
-  .plain li { margin: 4px 0; }
+  /* 学写提示词 */
+  .sec { margin-top: 28px; }
+  .sec > h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .sec > h2 .no { width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 13px; flex-shrink: 0; }
+  .sec > .sd { font-size: 13px; color: var(--ink-60); margin: 0 0 14px; padding-left: 38px; }
+  .blocks { display: grid; gap: 8px; grid-template-columns: repeat(5, 1fr); margin-bottom: 12px; }
+  .blk { border: 2px solid var(--ink-15); background: #fff; border-radius: 12px; padding: 10px 6px; text-align: center; color: var(--ink-60); }
+  .blk b { display: block; font-family: var(--serif); font-size: 13px; }
+  .blk i { display: block; font-style: normal; font-size: 10px; opacity: .7; }
+  .blk.on { border-color: var(--red); background: var(--red); color: #fff; }
+  @media (max-width: 520px) { .blk i { display: none; } }
+  .bd { padding: 18px; }
+  .bd h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 18px; }
+  .bd .why { margin: 0 0 14px; font-size: 13px; color: var(--ink-60); }
+  .eg { display: grid; gap: 10px; }
+  @media (min-width: 700px) { .eg { grid-template-columns: 1fr 1fr; } }
+  .eg > div { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: var(--paper); font-size: 14px; }
+  .eg .t { font-size: 12px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .eg .bad .t { color: var(--ink-40); }
+  .eg .good { border-color: #a7f3d0; background: var(--green-soft); }
+  .eg .good .t { color: var(--green); }
+  .eg pre { margin: 0; font-family: var(--serif); white-space: pre-wrap; word-break: break-word; line-height: 1.8; }
+  .eg .c { font-size: 12px; margin-top: 6px; opacity: .8; }
 
-  /* 第四关 */
+  .vs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .vs button { flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--ink-15); background: #fff; font-size: 14px; font-weight: 600; min-height: 44px; }
+  .vs button.b.on { border-color: var(--ink-40); background: var(--ink); color: #fff; }
+  .vs button.g.on { border-color: var(--green); background: var(--green); color: #fff; }
+  .out { padding: 16px; }
+  .out .ol { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--ink-40); margin-bottom: 6px; }
+  .out pre { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--paper); font-family: var(--serif); font-size: 14px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .out pre:last-child { margin-bottom: 0; }
+  .out.b pre:first-of-type { background: var(--ink-15); }
+  .out.g pre:first-of-type { background: var(--green-soft); }
+  .out .verdict { font-size: 13px; color: var(--ink-60); margin-bottom: 16px; }
+
+  .tricks { display: grid; gap: 10px; }
+  @media (min-width: 700px) { .tricks { grid-template-columns: 1fr 1fr; } }
+  .trick { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .trick .th { display: flex; align-items: center; gap: 8px; }
+  .trick .th i { width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-weight: 700; font-size: 12px; flex-shrink: 0; }
+  .trick .th b { font-family: var(--serif); font-size: 15px; }
+  .trick p { margin: 0; font-size: 13px; color: var(--ink-60); }
+  .trick code { display: block; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--ink-15); font-family: var(--serif); font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+  .trick .btn { align-self: flex-start; }
+
+  .drills { display: grid; gap: 10px; }
+  @media (min-width: 900px) { .drills { grid-template-columns: repeat(3, 1fr); } }
+  .drill { padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .drill .q { font-size: 12px; color: var(--ink-40); }
+  .drill .bad { padding: 10px 12px; border-radius: 10px; background: var(--ink-15); font-family: var(--serif); font-size: 14px; }
+  .drill .ans { display: none; }
+  .drill.open .ans { display: block; animation: fade .3s ease; }
+  .drill .good { padding: 10px 12px; border-radius: 10px; background: var(--green-soft); font-family: var(--serif); font-size: 14px; line-height: 1.8; }
+  .drill .why { font-size: 12px; color: var(--ink-60); margin-top: 6px; }
+  .drill .btn { align-self: flex-start; }
+  .drill.open .btn { display: none; }
+
+  .redline { display: grid; gap: 10px; }
+  @media (min-width: 760px) { .redline { grid-template-columns: repeat(3, 1fr); } }
+  .rl { padding: 14px; border-radius: 12px; border: 1px solid #fecaca; background: rgba(254,226,226,.5); }
+  .rl b { font-family: var(--serif); font-size: 14px; color: #7f1d1d; display: flex; align-items: center; gap: 6px; }
+  .rl p { margin: 4px 0 0; font-size: 12px; color: var(--ink-60); }
+  .res { display: flex; flex-wrap: wrap; gap: 8px; }
+  .res a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--ink-15); background: #fff; font-size: 13px; }
+  .res a:hover { border-color: var(--red); }
+  .res a .ic { width: 14px; height: 14px; color: var(--ink-40); }
+
+  /* 去 AI 味 */
+  .deai { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .deai { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .result { margin-top: 14px; border-radius: 12px; padding: 14px; border: 1px solid; font-size: 13px; }
+  .result.g { background: var(--green-soft); border-color: #a7f3d0; } .result.g b.t { color: var(--green); }
+  .result.a { background: var(--amber-soft); border-color: #fde68a; } .result.a b.t { color: var(--amber); }
+  .result.r { background: var(--red-soft); border-color: #fecaca; } .result.r b.t { color: var(--red); }
+  .result b.t { display: block; font-family: var(--serif); font-size: 20px; }
+  .result .txt { margin-top: 10px; max-height: 180px; overflow: auto; padding: 10px; border-radius: 8px; background: #fff; font-family: var(--serif); line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+  .result mark { background: #fecaca; color: #7f1d1d; padding: 0 2px; border-radius: 3px; }
   .tips { display: grid; gap: 10px; }
   @media (min-width: 600px) { .tips { grid-template-columns: 1fr 1fr; } }
   .tip { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; }
@@ -239,113 +192,15 @@
   .tip .th i { width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-weight: 700; font-size: 11px; flex-shrink: 0; }
   .tip .th b { font-family: var(--serif); font-size: 14px; }
   .tip p { margin: 0; font-size: 12px; color: var(--ink-60); }
-  .result { margin-top: 14px; border-radius: 12px; padding: 14px; border: 1px solid; font-size: 13px; }
-  .result.g { background: var(--green-soft); border-color: #a7f3d0; }
-  .result.g b.t { color: var(--green); }
-  .result.a { background: var(--amber-soft); border-color: #fde68a; }
-  .result.a b.t { color: var(--amber); }
-  .result.r { background: var(--red-soft); border-color: #fecaca; }
-  .result.r b.t { color: var(--red); }
-  .result b.t { display: block; font-family: var(--serif); font-size: 20px; }
-  .result .txt { margin-top: 10px; max-height: 150px; overflow: auto; padding: 10px; border-radius: 8px; background: #fff; font-family: var(--serif); line-height: 1.9; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
-  .result mark { background: #fecaca; color: #7f1d1d; padding: 0 2px; border-radius: 3px; }
-  .compare { display: grid; gap: 12px; margin-top: 20px; }
+  .compare { display: grid; gap: 12px; margin-top: 16px; }
   @media (min-width: 760px) { .compare { grid-template-columns: 1fr 1fr; } }
   .cmp { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ink-15); background: #fff; font-family: var(--serif); font-size: 14px; line-height: 1.9; }
-  .cmp .ch { display: flex; justify-content: space-between; align-items: center; font-family: var(--sans); font-size: 12px; color: var(--ink-40); margin-bottom: 6px; }
-  .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; }
-  .pill.r { background: var(--red-soft); color: var(--red); }
-  .pill.g { background: var(--green-soft); color: var(--green); }
+  .cmp .ch { display: flex; justify-content: space-between; font-family: var(--sans); font-size: 12px; color: var(--ink-40); margin-bottom: 6px; }
 
-  /* 第五关 */
-  .ck-top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px; border-radius: var(--radius); background: #fff; border: 1px solid var(--ink-15); margin-bottom: 18px; }
-  .ring { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
-  .ring svg { transform: rotate(-90deg); }
-  .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 14px; }
-  .ck-top .tx { flex: 1; min-width: 150px; }
-  .ck-top .tx b { font-family: var(--serif); font-size: 17px; display: block; }
-  .ck-top .tx span { font-size: 12px; color: var(--ink-60); }
-  .stamp { width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--ink-15); color: var(--ink-40); display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 15px; line-height: 1.25; text-align: center; transform: rotate(-12deg) scale(.8); opacity: .6; transition: all .5s; flex-shrink: 0; }
-  .stamp.on { border-color: var(--red); color: var(--red); transform: rotate(-12deg) scale(1); opacity: 1; }
-  @media (max-width: 520px) { .stamp { width: 72px; height: 72px; font-size: 13px; } }
-  .ck-groups { display: grid; gap: 14px; }
-  @media (min-width: 760px) { .ck-groups { grid-template-columns: 1fr 1fr; } }
-  .ck-g { padding: 16px; }
-  .ck-g h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 16px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink-15); padding-bottom: 8px; }
-  .ck-g h3 small { font-family: var(--sans); font-weight: 400; color: var(--ink-40); font-size: 12px; }
-  .ck-g ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .ck { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ink-15); background: var(--paper); font-size: 14px; color: var(--ink); min-height: 44px; }
-  .ck .bx { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--ink-40); background: #fff; display: grid; place-items: center; flex-shrink: 0; }
-  .ck .bx .ic { width: 13px; height: 13px; opacity: 0; }
-  .ck.on { background: #fff5f5; border-color: var(--red-soft); color: var(--ink-40); text-decoration: line-through; }
-  .ck.on .bx { background: var(--red); border-color: var(--red); color: #fff; }
-  .ck.on .bx .ic { opacity: 1; }
+  footer { border-top: 1px solid var(--red-soft); padding: 16px 0; font-size: 12px; color: var(--ink-40); }
 
-  /* 第六关 */
-  .quiz { padding: 20px; }
-  .quiz .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-40); margin-bottom: 6px; }
-  .quiz .bar { height: 6px; border-radius: 999px; background: var(--ink-15); overflow: hidden; margin-bottom: 18px; }
-  .quiz .bar i { display: block; height: 100%; background: var(--red); transition: width .4s; }
-  .quiz h3 { font-family: var(--serif); font-size: clamp(17px, 3vw, 22px); line-height: 1.6; margin: 0 0 18px; }
-  .opts { display: grid; gap: 10px; }
-  @media (min-width: 760px) { .opts { grid-template-columns: 1fr 1fr; } }
-  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--ink-15); background: var(--paper); text-align: left; font-size: 14px; color: var(--ink); min-height: 50px; }
-  .opt .l { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--ink-60); display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 12px; flex-shrink: 0; }
-  .opt.right { border-color: var(--green); background: var(--green-soft); }
-  .opt.right .l { background: var(--green); color: #fff; }
-  .opt.wrong { border-color: var(--red); background: var(--red-soft); }
-  .opt.wrong .l { background: var(--red); color: #fff; }
-  .explain { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--paper); font-size: 13px; color: var(--ink-60); }
-  .rank { padding: 32px 20px; text-align: center; position: relative; overflow: hidden; }
-  @media (min-width: 760px) { .rank { padding: 48px 32px; } }
-  .rank .ri { width: 88px; height: 88px; margin: 0 auto; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; box-shadow: 0 16px 32px rgba(185,28,28,0.3); }
-  .rank .ri .ic { width: 42px; height: 42px; }
-  .rank small { display: block; margin-top: 10px; letter-spacing: 3px; color: var(--ink-40); }
-  .rank h3 { margin: 4px 0 6px; font-family: var(--serif); font-size: 36px; font-weight: 900; color: var(--red); }
-  .rank p { margin: 0; font-size: 14px; color: var(--ink-60); }
-  .rank .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 400px; margin: 22px auto; }
-  .rank .nums div { background: var(--paper); border-radius: 12px; padding: 10px; }
-  .rank .nums b { display: block; font-family: var(--serif); font-size: 24px; }
-  .rank .nums span { font-size: 11px; color: var(--ink-40); }
-  .rank .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .redlines { margin-top: 22px; }
-  .redlines h3 { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 17px; margin: 0 0 10px; }
-  .redlines h3 .ic { color: var(--red); }
-  .rls { display: grid; gap: 10px; }
-  @media (min-width: 760px) { .rls { grid-template-columns: repeat(3, 1fr); } }
-  .rl { padding: 14px; border-radius: 12px; border: 1px solid #fecaca; background: rgba(254,226,226,0.5); }
-  .rl .rh { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  .rl .rh i { width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-weight: 700; font-size: 11px; }
-  .rl .rh b { font-family: var(--serif); font-size: 14px; color: #7f1d1d; }
-  .rl p { margin: 0; font-size: 12px; color: var(--ink-60); }
-
-  /* 资源 & 页脚 */
-  .res { border-top: 1px solid var(--red-soft); background: #fff; padding: 44px 0; }
-  @media (min-width: 760px) { .res { padding: 64px 0; } }
-  .res .g { display: grid; gap: 32px; }
-  @media (min-width: 900px) { .res .g { grid-template-columns: 1fr 1fr; } }
-  .res h2 { font-family: var(--serif); font-size: 26px; margin: 5px 0 14px; }
-  .k { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
-  .steps-route { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .steps-route li { display: flex; gap: 12px; }
-  .steps-route i { width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-weight: 700; flex-shrink: 0; }
-  .steps-route b { display: block; font-family: var(--serif); font-size: 14px; }
-  .steps-route span { font-size: 13px; color: var(--ink-60); }
-  .res-list { display: grid; gap: 10px; }
-  .res-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ink-15); background: var(--paper); transition: .2s; }
-  .res-item:hover { border-color: var(--red); background: #fff; }
-  .res-item b { font-family: var(--serif); font-size: 14px; }
-  .res-item .pill { background: var(--red-soft); color: var(--red); margin-left: 6px; }
-  .res-item p { margin: 3px 0 0; font-size: 12px; color: var(--ink-60); }
-  .res-item .ic { margin-left: auto; color: var(--ink-40); }
-  footer { border-top: 1px solid var(--red-soft); padding: 20px 0; font-size: 12px; color: var(--ink-40); }
-  footer .in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-  footer button { background: none; border: 0; color: var(--ink-40); font-size: 12px; padding: 6px 0; text-decoration: underline; }
-
-  /* 帮助弹窗、提示条、底部进度 */
-  .fab { position: fixed; right: 16px; bottom: 84px; z-index: 45; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(28,25,23,0.25); }
-  @media (min-width: 760px) { .fab { bottom: 24px; } }
-  .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; justify-content: center; background: rgba(28,25,23,0.5); }
+  .fab { position: fixed; right: 16px; bottom: 20px; z-index: 45; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(28,25,23,.25); }
+  .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; justify-content: center; background: rgba(28,25,23,.5); }
   @media (min-width: 760px) { .modal { align-items: center; } }
   .modal.show { display: flex; }
   .modal-in { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .3s ease; }
@@ -365,15 +220,8 @@
   .faq details[open] summary::after { content: "−"; }
   .faq p { margin: 4px 0 6px; color: var(--ink-60); font-size: 13px; }
   .modal-in .btn { margin-top: 20px; width: 100%; }
-  .toast { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%) translateY(10px); z-index: 70; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; }
-  @media (min-width: 760px) { .toast { bottom: 80px; } }
+  .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%) translateY(10px); z-index: 70; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .bottombar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; background: #fff; border-top: 1px solid var(--ink-15); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-60); }
-  @media (min-width: 760px) { .bottombar { display: none; } }
-  .bottombar .pbar { flex: 1; }
-  .bottombar a { color: var(--red); font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-  .fade { animation: fade .4s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -381,581 +229,365 @@
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.6a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
-  <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol>
-  <symbol id="i-lib" viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
-  <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M15 8h-5"/><path d="M15 12h-6"/></symbol>
-  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
-  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
-  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></symbol>
-  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
-  <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
-  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M19.3 15.4a2 2 0 0 0 .7-1.5v-1.6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v1.6a2 2 0 0 0 .7 1.5l1.5 1.3a1 1 0 0 1 .4.8V19a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1.5a1 1 0 0 0-.4-.8z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.6a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 </svg>
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top"><span class="logo"><svg class="ic"><use href="#i-pen"/></svg></span><span>AI 笔杆子修炼营</span></a>
-    <div class="nav-right">
-      <div class="pbar"><i id="navBar"></i></div>
-      <span id="navCount">0/6</span>
-      <button class="help-btn" onclick="openHelp()" aria-label="使用帮助">?</button>
-    </div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#gen"><span class="logo"><svg class="ic"><use href="#i-pen"/></svg></span><span>公文提示词助手</span></a>
+    <button class="help-btn" onclick="openHelp()" aria-label="使用帮助">?</button>
   </div>
-  <nav class="nav-links" id="navLinks"></nav>
+  <nav class="wrap tabs" id="tabs"></nav>
 </header>
 
-<main id="app"></main>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap">本页只负责准备提示词，不联网、不保存你输入的内容。规范类表述整理自开源项目 gongwen-writing-zh。</div></footer>
 
 <button class="fab" onclick="openHelp()" aria-label="使用帮助"><svg class="ic"><use href="#i-help"/></svg></button>
-<div class="bottombar" id="bottombar"></div>
-
 <div class="modal" id="helpModal" onclick="if(event.target===this)closeHelp()">
   <div class="modal-in">
-    <h3>怎么用这个页面</h3>
-    <p class="sub">两分钟看完，少走弯路。</p>
+    <h3>怎么用</h3>
+    <p class="sub">四步，五分钟上手。</p>
     <ol>
-      <li><b>从上往下闯关。</b>共六关，每关顶部都有一句黄色的「怎么用」，照着做就行。</li>
-      <li><b>看到「复制」就点一下。</b>提示词已经复制好了。手机上也可以长按文字自己选。</li>
-      <li><b>粘贴到 AI 工具里。</b>DeepSeek、豆包、Kimi 任意一个都行，AI 会按提示词出初稿。</li>
-      <li><b>初稿一定要自己改。</b>核对数据、文件号、人名，再用第五关的清单过一遍。</li>
+      <li><b>生成提示词</b>：点「生成提示词」页签，填好主题和背景，右边自动出一条提示词，点「复制」。</li>
+      <li><b>发给 AI</b>：粘贴到 DeepSeek、豆包、Kimi 任意一个，AI 会按你的要求出初稿。</li>
+      <li><b>学着自己写</b>：点「学写提示词」页签，看一条好提示词由哪五块组成，再学几招进阶用法。</li>
+      <li><b>改完再用</b>：初稿里的数据、文件号、人名一定要自己核实；觉得 AI 味重，到「去 AI 味」页签检测一下。</li>
     </ol>
     <div class="faq">
       <h4>常见问题</h4>
-      <details><summary>需要下载、登录或注册吗？</summary><p>不需要。用浏览器打开就能用，通关进度只保存在你自己的浏览器里，换设备或清除浏览器数据后会重新开始。</p></details>
-      <details><summary>网页能直接帮我写材料吗？</summary><p>不能。它只负责把提示词准备好，写材料要到 DeepSeek 等 AI 工具里完成。这样做也是为了不让任何内容经过这个网页。</p></details>
-      <details><summary>可以把单位内部材料贴进来吗？</summary><p>不建议。检测器里的文字只在你自己的浏览器里处理、不会上传，但请养成习惯：涉密文件、内部资料、领导讲话原文，不进任何在线工具。</p></details>
-      <details><summary>在微信里打开显示不正常怎么办？</summary><p>点右上角「…」，选择「在浏览器中打开」。推荐用 Chrome、Edge 或 Safari 的新版本。</p></details>
-      <details><summary>手机上按钮太小、点不准？</summary><p>页面已按手机屏幕适配，按钮都可以直接点。如果还是觉得小，可以把字体放大后再试，或横屏使用。</p></details>
+      <details><summary>网页能直接帮我写材料吗？</summary><p>不能。它只负责把提示词写好，写材料要到 AI 工具里完成。这样你输入的内容不会经过这个网页。</p></details>
+      <details><summary>可以把单位内部材料贴进 AI 吗？</summary><p>不要。涉密文件、内部资料、领导讲话原文，不进任何在线 AI 工具。练习时用已公开的材料。</p></details>
+      <details><summary>生成的提示词里有【】，怎么办？</summary><p>【】里是我没填的占位内容。回到左边把对应的空填上，或者复制后手动把【】换成你的内容。</p></details>
+      <details><summary>在微信里打开显示不正常？</summary><p>点右上角「…」，选「在浏览器中打开」。</p></details>
     </div>
-    <button class="btn" onclick="closeHelp()">知道了，开始修炼</button>
+    <button class="btn" onclick="closeHelp()">知道了</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ================= 数据 ================= */
-const STAGES = [
-  { id: "formula", no: "第一关", title: "万能公式", sub: "五块积木，拼出一条能用的提示词", icon: "layout",
-    howto: "先点「一键填示例」看效果，再换成自己的内容。填完点「复制提示词」，粘贴到 DeepSeek 就能用。" },
-  { id: "templates", no: "第二关", title: "文种模板库", sub: "9 类常用材料，复制即用", icon: "lib",
-    howto: "点上面的文种名切换。把模板里【】的内容换成自己的，再点「复制这条提示词」。" },
-  { id: "rules", no: "第三关", title: "公文规范速查", sub: "编号、结构、句式、禁用词、字体", icon: "scroll",
-    howto: "这是查阅用的，不用背。写材料时遇到「编号怎么排」「这句话能不能用」，回来点对应的页签看。" },
-  { id: "deai", no: "第四关", title: "去 AI 味", sub: "让材料读起来像人写的", icon: "eraser",
-    howto: "把 AI 写好的段落粘进检测框，点「开始检测」，标红的地方就是要改的。旁边 8 条技巧告诉你怎么改。" },
-  { id: "checklist", no: "第五关", title: "完稿自检", sub: "交稿前逐项打勾", icon: "list",
-    howto: "材料定稿后，对着 15 项逐一核对，核好一项点一项。全部打勾会出现「可以交稿」印章。" },
-  { id: "quiz", no: "第六关", title: "笔杆子闯关", sub: "10 道题，测测你的段位", icon: "trophy",
-    howto: "直接点答案，答完会告诉你对错和原因。10 题做完出段位，可以反复做。" },
-];
-
-const FORMULA_BLOCKS = [
-  { key: "role", title: "角色定位", icon: "users", tip: "让 AI 想象自己是谁" },
-  { key: "task", title: "任务说明", icon: "file", tip: "写什么、什么主题" },
-  { key: "background", title: "背景信息", icon: "book", tip: "时间、起因、目的" },
-  { key: "requirements", title: "具体要求", icon: "target", tip: "结构、重点、语气" },
-  { key: "format", title: "输出格式", icon: "layout", tip: "编号、落款、禁忌" },
-];
-
 const DOC_TYPES = [
-  { key: "notice", name: "通知", scene: "会议通知、活动通知、工作部署、事项告知",
-    structure: ["通知缘由", "通知事项", "具体要求", "联系方式"], ending: "特此通知",
-    tip: "缘由写清楚为什么发，事项分条列，要求要可执行。",
-    prompt: "你是一位行政办公人员。请撰写一份【类型】通知，内容包括：①通知缘由 ②通知事项 ③具体要求 ④联系方式。要求语言简洁明了，条理清晰，格式规范，符合机关公文写作标准，字数【XX】字左右，以「特此通知」结尾。" },
-  { key: "report", name: "报告", scene: "工作汇报、情况报告、专题报告",
-    structure: ["基本情况", "主要做法", "存在问题", "对策建议"], ending: "",
-    tip: "数据必须真实，没把握的让 AI 标「待核实」，事后补上。",
-    prompt: "你是一位政策研究专员。请撰写一份【主题】报告，要求：①基本情况 ②主要做法 ③存在问题 ④对策建议。数据真实可靠，不确定的数据标注（待核实）；分析深入透彻，对策具有可操作性。语言严谨专业，符合公文写作规范，字数【XX】字。" },
-  { key: "request", name: "请示", scene: "经费请示、事项审批、政策支持",
-    structure: ["请示缘由", "请示事项", "具体方案或预算", "预期效果"], ending: "妥否，请批示",
-    tip: "一文一事，只请示一件事，事项要具体到金额和方案。",
-    prompt: "你是一位办公室负责人。请撰写一份关于【事项】的请示，内容包含：①请示缘由 ②请示事项 ③经费预算/具体方案 ④预期效果。请示理由充分，事项具体明确，一文一事，格式规范，使用「妥否，请批示」作结语。" },
-  { key: "plan", name: "工作方案", scene: "专项行动、项目实施、制度建设、活动策划",
-    structure: ["指导思想", "工作目标", "主要任务", "实施步骤", "保障措施", "责任分工"], ending: "",
-    tip: "每项任务写清「谁、何时、做到什么程度」，可执行、可考核。",
+  { key: "notice", name: "通知", scene: "会议、活动、工作部署、事项告知", structure: ["通知缘由", "通知事项", "具体要求", "联系方式"], ending: "特此通知",
+    tip: "缘由写清为什么发；事项分条列；要求要能执行。",
+    prompt: "你是一位行政办公人员。请撰写一份【类型】通知，内容包括：①通知缘由 ②通知事项 ③具体要求 ④联系方式。要求语言简洁明了，条理清晰，符合机关公文写作规范，字数【XX】字左右，以「特此通知」结尾。" },
+  { key: "report", name: "报告", scene: "工作汇报、情况报告、专题报告", structure: ["基本情况", "主要做法", "存在问题", "对策建议"], ending: "",
+    tip: "没把握的数据让 AI 标「待核实」，事后补上。",
+    prompt: "你是一位政策研究专员。请撰写一份【主题】报告，要求：①基本情况 ②主要做法 ③存在问题 ④对策建议。数据真实可靠，不确定的数据标注（待核实）；分析深入透彻，对策具有可操作性。语言严谨专业，字数【XX】字。" },
+  { key: "request", name: "请示", scene: "经费、事项审批、政策支持", structure: ["请示缘由", "请示事项", "具体方案或预算", "预期效果"], ending: "妥否，请批示",
+    tip: "一文一事，事项具体到金额和方案。",
+    prompt: "你是一位办公室负责人。请撰写一份关于【事项】的请示，内容包含：①请示缘由 ②请示事项 ③经费预算/具体方案 ④预期效果。请示理由充分，事项具体明确，一文一事，使用「妥否，请批示」作结语。" },
+  { key: "plan", name: "工作方案", scene: "专项行动、项目实施、活动策划", structure: ["指导思想", "工作目标", "主要任务", "实施步骤", "保障措施", "责任分工"], ending: "",
+    tip: "每项任务写清「谁、何时、做到什么程度」。",
     prompt: "请为【项目名称】制定实施方案，包括：①指导思想 ②工作目标 ③主要任务 ④实施步骤 ⑤保障措施 ⑥责任分工。要求任务明确、时间节点清晰、保障措施有力，具有可执行性和可考核性。" },
-  { key: "speech", name: "领导讲话稿", scene: "会议讲话、动员发言、总结部署",
-    structure: ["开头简洁有力", "主题鲜明、论据充分", "语言生动", "结尾振奋人心、提出落实要求"], ending: "结尾提出落实要求",
-    tip: "风格按领导习惯指定：爱听数据就多列数字，喜欢排比就加三组排比。",
+  { key: "speech", name: "领导讲话稿", scene: "会议讲话、动员发言、总结部署", structure: ["开头简洁有力", "主题鲜明、论据充分", "语言生动", "结尾提出落实要求"], ending: "",
+    tip: "按领导习惯指定风格：爱听数据就多列数字，喜欢排比就加排比。",
     prompt: "请为【领导职位】撰写在【会议/活动】上的讲话稿。要求：①开头简洁有力 ②主题鲜明、论据充分 ③语言生动 ④结尾振奋人心并提出落实要求。风格【务实/有排比气势/亲切】，时长约【X】分钟。" },
-  { key: "summary", name: "工作总结", scene: "年终总结、半年总结、专项总结",
-    structure: ["总体情况", "主要做法与成效", "存在问题", "下一步打算"], ending: "",
+  { key: "summary", name: "工作总结", scene: "年终、半年、专项总结", structure: ["总体情况", "主要做法与成效", "存在问题", "下一步打算"], ending: "",
     tip: "用数据说话，成绩不夸大，问题不回避。",
     prompt: "以【XX精神】为指导，结合【XX政策】，撰写【单位/岗位】【年度】工作总结。重点突出【具体成果】，体现【工作亮点】，客观分析【存在问题】，提出【下一步计划】。要求用数据说话，不夸大、不空话。" },
-  { key: "minutes", name: "会议纪要", scene: "各类正式会议后的纪要整理",
-    structure: ["会议时间与参会人员", "主要议题", "关键决议", "待办事项（责任人和时间节点）"], ending: "",
-    tip: "只整理会上有的内容，明确责任人和时间节点，不要替会议「加戏」。",
-    prompt: "请根据以下会议要点整理一份正式会议纪要：会议时间【】、参会人员【】、主要议题【】、关键决议【】、待办事项【】。按【单位】标准会议纪要格式，分议题记录，每项决议和待办明确责任人和时间节点。只整理要点，不添加会议中没有的内容。" },
-  { key: "research", name: "调研报告", scene: "专题调研、蹲点调研、考察学习",
-    structure: ["调研背景与方法", "现状与主要发现", "存在问题及原因", "对策建议"], ending: "",
-    tip: "建议部分每条写全「主体、动作、目标、保障」四要素。",
+  { key: "minutes", name: "会议纪要", scene: "各类正式会议后的纪要整理", structure: ["会议时间与参会人员", "主要议题", "关键决议", "待办事项（责任人和时间节点）"], ending: "",
+    tip: "只整理会上有的内容，不替会议「加戏」。",
+    prompt: "请根据以下会议要点整理一份正式会议纪要：会议时间【】、参会人员【】、主要议题【】、关键决议【】、待办事项【】。分议题记录，每项决议和待办明确责任人和时间节点。只整理要点，不添加会议中没有的内容。" },
+  { key: "research", name: "调研报告", scene: "专题调研、蹲点调研、考察学习", structure: ["调研背景与方法", "现状与主要发现", "存在问题及原因", "对策建议"], ending: "",
+    tip: "建议每条写全「主体、动作、目标、保障」。",
     prompt: "请撰写一份关于【主题】的调研报告，结构为：①调研背景与方法 ②现状与主要发现 ③存在问题及原因分析 ④对策建议。建议部分每条包含「主体、动作、目标、保障」四要素，引用的政策须注明文件名。" },
-  { key: "letter", name: "函", scene: "单位之间商洽工作、询问答复、请求协助",
-    structure: ["缘由", "商洽或请求事项", "联系人及方式"], ending: "特此函达 / 盼复",
+  { key: "letter", name: "函", scene: "单位之间商洽、询问、请求协助", structure: ["缘由", "商洽或请求事项", "联系人及方式"], ending: "特此函达",
     tip: "语气恳切得体、简短明确，用于平级或不相隶属的单位之间。",
     prompt: "你是一位办公室文秘。请起草一份【单位】致【对方单位】关于【事项】的函，内容包含：①缘由 ②商洽/请求事项 ③联系人及方式。语气恳切得体、简短明确，结尾用「特此函达」「盼复」等规范用语。" },
 ];
-
 const STYLES = ["庄重规范", "务实简练", "有排比气势", "亲切自然", "严谨专业"];
-const EXAMPLE = { role: "某市委办公室文字秘书", docType: "summary", topic: "2026 年度机关党建工作总结",
-  background: "2026 年本单位围绕基层党建品牌创建和作风建设开展了一系列工作，需向市委直属机关工委汇报全年情况。",
-  highlight: "党建品牌创建、作风建设两方面成效", style: "庄重规范", words: "1500" };
+const EXAMPLE = { docType: "summary", topic: "2026 年度机关党建工作总结",
+  background: "2026 年本单位围绕基层党建品牌创建和作风建设开展工作，年底要向市委直属机关工委汇报。",
+  highlight: "党建品牌创建、作风建设两方面的成效", material: "全年开展主题党日 12 次；创建「XX 先锋」党建品牌；作风问题排查整改 X 项（数字待补）。",
+  style: "庄重规范", words: "1500", ask: true, outline: false };
 
-const NUMBERING = [
-  { l: 1, f: "中文数字 + 顿号", e: "一、二、三、四", n: "第一层，最大的部分" },
-  { l: 2, f: "括号中文数字", e: "（一）（二）（三）", n: "第二层，部分下的要点" },
-  { l: 3, f: "阿拉伯数字 + 点", e: "1. 2. 3.", n: "第三层，要点下的具体事项" },
-  { l: 4, f: "括号阿拉伯数字", e: "（1）（2）（3）", n: "第四层，很少用到" },
+const BLOCKS = [
+  { k: "role", t: "角色定位", s: "让 AI 是谁", h: "告诉 AI 它以什么身份、什么水平来写",
+    w: "身份决定语气和视角。写机关材料和写营销文案是两套语言，给了角色，AI 才会用对的那一套。",
+    good: "你是一位有十年经验的市委办公室文字秘书，熟悉党政机关公文规范。", bad: "（不写）帮我写个总结。",
+    c: "不写角色，AI 默认用「通用助手」的口吻，写出来像百科词条。" },
+  { k: "task", t: "任务说明", s: "写什么、关于什么", h: "一句话说清要哪种材料、什么主题",
+    w: "「写个材料」太模糊。文种和主题越具体，AI 越不会跑偏。",
+    good: "请起草一份《2026 年度机关党建工作总结》。", bad: "帮我写个材料，关于党建的。",
+    c: "同样是「党建」，可能是总结、汇报、经验交流材料，结构完全不同。" },
+  { k: "bg", t: "背景信息", s: "为什么写、给谁看", h: "时间、起因、目的、读者、已知的事",
+    w: "这是最值钱的一块。背景写得越像你单位，稿子越不像模板。AI 不知道的事，你要告诉它。",
+    good: "背景：年底向市委直属机关工委书面汇报；今年重点抓了党建品牌创建和作风建设；读者是上级领导，重视数据。", bad: "（不写）",
+    c: "没有背景，AI 只能用「高度重视」「扎实推进」这类通用话来填空。" },
+  { k: "req", t: "具体要求", s: "重点、篇幅、风格", h: "哪些地方要突出，写多长，什么语气",
+    w: "要求就是你的验收标准。把它写进提示词，AI 第一稿就更接近你要的样子，少改几轮。",
+    good: "重点写品牌创建和作风建设两项成效；每项成效配一个数据或事例；1500 字左右；语气务实，不要空话。", bad: "写好一点。",
+    c: "「好一点」没法执行；「每项配一个数据」可以执行。" },
+  { k: "fmt", t: "输出格式", s: "怎么呈现、什么不能做", h: "结构顺序、编号体例、禁忌事项",
+    w: "把「不要做什么」说在前面，比写完再删省事。尤其是不编造、不加落款这两条。",
+    good: "按「一、（一）1.」分级编号；不编造数据、文件号和人名，不确定处标（待核实）；不要加落款。", bad: "（不写）",
+    c: "不说这条，AI 可能自己编一个「X 委发〔2026〕3 号」。" },
 ];
-const DEMO = [
-  { l: 1, t: "一、总体情况" }, { l: 2, t: "（一）组织建设持续加强" },
-  { l: 3, t: "1. 完成支部换届 X 个" }, { l: 4, t: "（1）具体数据待核实" },
-];
-const STRUCTURE = [
-  ["标题", "关于 XXX 的有关情况及建议", "一句话说清事"],
-  ["引言段", "背景交代 + 意义 + 本文目的，2～4 句，至少引用一项上级文件", "不能省"],
-  ["一、", "一级标题（现状 / 做法 / 问题 / 建议）", "中文数字"],
-  ["（一）", "二级标题", "括号中文数字"],
-  ["1.", "三级标题", "阿拉伯数字"],
-  ["结尾", "不主动加落款，除非明确要求", ""],
-];
-const FOUR = [["主体", "谁来做？", "由哪个部门 / 机构牵头"], ["动作", "做什么？", "具体措施是什么"], ["目标", "做到什么程度？", "预期成效 / 量化指标"], ["保障", "用什么资源？", "资金 / 政策 / 人才保障"]];
-const FOURWORDS = ["明确发展定位", "出台专项政策", "建设基础设施", "培育应用生态", "加强人才培养", "完善安全机制", "建立协调机制", "强化政策供给", "优化营商环境"];
-const RISK = ["风险表现", "影响范围", "危害程度", "防护建议"];
-const RHETORIC = [["形象类比", "用熟悉的事物解释新概念"], ["排比对仗", "三字 / 四字短语并列"], ["对比修辞", "新旧对比、正反对比"], ["提炼金句", "一句可独立引用的核心观点"]];
-const PHRASES = {
-  "开篇引入": ["根据……要求，现将……情况汇报如下", "为贯彻落实……精神，推动……发展", "近期，……（背景），现将有关情况及建议报告如下"],
-  "过渡衔接": ["基于上述分析，提出以下建议", "结合……实际，建议从以下几个方面着手", "借鉴……经验，针对……问题"],
-  "建议表述": ["建议将……作为……的重要切入点", "建议借鉴……经验，研究出台……", "建议成立由……牵头、……参与的协调小组"],
-  "数据引用": ["截至目前，……已达……", "据……统计，……", "于……年……月出台……"],
+const VS = {
+  bad: { label: "随手写的提示词", prompt: "帮我写一份今年的党建工作总结。",
+    out: "2026年党建工作总结\n\n今年以来，我单位高度重视党建工作，坚持以党的创新理论为指导，扎实推进各项党建工作，取得了显著成效。\n\n一、提高政治站位，加强组织领导。单位党委高度重视，成立了党建工作领导小组，定期召开会议研究部署党建工作。\n\n二、强化理论武装，筑牢思想根基。组织开展形式多样的学习活动，广大党员干部的理论水平和政治素养得到进一步提升。\n\n三、夯实基层基础，提升组织力量。持续推进党支部标准化规范化建设，基层党组织的凝聚力和战斗力不断增强。",
+    why: "看上去挺像样，但每一段都是通用话：换个单位、换一年，照样能用。没有你的数据，没有你单位的事，也没有你要的重点。" },
+  good: { label: "按五块拼好的提示词", prompt: "你是一位有十年经验的市委办公室文字秘书。\n请起草一份《2026 年度机关党建工作总结》。\n背景：年底向市委直属机关工委书面汇报，读者是上级领导，重视数据。今年重点抓了党建品牌创建和作风建设。\n结构：①总体情况 ②主要做法与成效 ③存在问题 ④下一步打算。\n要求：重点写品牌创建和作风建设两项成效，每项配一个数据或事例；1500 字左右；语气务实，不要空话。\n格式：按「一、（一）1.」编号；不编造数据、文件号和人名，不确定处标（待核实）；不要加落款。\n动笔前，先列出你需要我补充的 3 个问题。",
+    out: "动笔前想先确认三点：\n1. 「党建品牌」的名称和启动时间是什么？\n2. 作风建设方面有没有可量化的整改成果（如问题数、完成率）？\n3. 报告中是否需要提及具体人名或部门？\n\n确认后我会按「总体情况—做法与成效—问题—下一步」来写，成效部分每项配一个数据或事例，没有的数据我会标（待核实）。",
+    why: "同一条需求，AI 先问清楚再写，写出来的东西带着你单位的信息，而且主动避开编造。" },
 };
-const BANNED = [["零成本启动", "降低准入门槛"], ["全链条赋能", "提供全流程服务保障"], ["被亲切地称为", "（直接删除）"], ["7×24 小时", "全天候"], ["咨询电话被打爆", "咨询量显著增长，反映市场关注度高"], ["线下沙龙座无虚席", "各类线下活动参与度较高"], ["我们 / 我", "改用客观表述，不用第一人称"], ["进一步加强（空词）", "写清具体怎么做"]];
-const FONTS = [["标题", "方正小标宋简体", "二号", "居中"], ["一级标题", "黑体", "三号", ""], ["二级标题", "楷体_GB2312", "三号", ""], ["三级标题", "仿宋_GB2312", "三号", ""], ["正文", "仿宋_GB2312", "三号（16 磅）", "首行缩进 2 字，行距 29 磅"]];
-
+const TRICKS = [
+  ["让 AI 先反问", "信息不够时，与其让 AI 猜，不如让它先问。", "动笔前，先列出你需要我补充的 3～5 个问题，等我回答后再写。"],
+  ["先出提纲再扩写", "长材料分两步走：提纲满意了再写正文，避免写完发现方向不对。", "请先给出三级提纲（一、（一）、1.），每个三级标题下用一句话说明要写什么。等我确认后再写正文。"],
+  ["喂素材，不许编", "把真实的工作要点、数据贴进去，并明确只能用这些。这是去掉「通用话」最有效的办法。", "以下是可用素材，请只使用这些内容，不要补充素材以外的数据或事例：\n【粘贴要点、数据】"],
+  ["给范例让它模仿", "有一篇以前写得满意的稿子，就让 AI 照着那个语气和结构写。", "参考下面这段范文的语气、句式和结构，但内容按我给的素材来写，不要照抄：\n【粘贴范文片段】"],
+  ["按领导口味调", "同一段内容，不同领导喜欢的讲法不一样，直接把口味写成指令。", "请把「成效」部分改写成三组排比，每组不超过 20 字。\n请把形容词换成具体数字，没有数字的地方标（待补数据）。"],
+  ["让 AI 自己挑毛病", "初稿出来后，让 AI 按你关心的几条自查一遍，通常能改掉不少问题。", "请按以下清单检查上面的初稿并直接修改：①有没有编造的数据、文号、人名；②有没有空话套话；③每条建议是否写清了谁来做、做到什么程度。"],
+  ["具体地说怎么改", "「再好一点」AI 不知道怎么改；指出哪一段、缺什么，它才改得准。", "第二部分第（三）点太空洞，请补一个具体做法和一个数据；结尾的「意义重大」一句删掉。"],
+  ["一次只改一处", "同时提五六个要求，AI 容易顾此失彼。一轮改一件事，改完再提下一轮。", "这一轮只处理一件事：把全文的「进一步加强」类表述，改成具体的动作。其他内容先不要动。"],
+];
+const DRILLS = [
+  ["帮我写个通知。", "你是办公室文秘。请写一份关于 12 月 25 日召开年度工作总结会的通知，内容包括会议时间地点、参会人员、需要准备的材料、联系人。200 字左右，以「特此通知」结尾。", "补上了角色、主题、要包含的内容、篇幅和结尾方式。"],
+  ["写一份调研报告，关于营商环境。", "请撰写一份关于我市中小企业营商环境的调研报告。背景：市里准备明年出台扶持政策，报告供领导决策参考。结构：①调研方法 ②主要发现 ③问题及原因 ④对策建议。建议部分每条写清谁来做、做什么、达到什么目标。1200 字左右。", "补上了背景和用途，AI 才知道建议该往哪个方向写。"],
+  ["把这个写好一点，要有高度。", "请把成效部分改写为三组排比，每组不超过 20 字；保留原有数据，不要新增内容；删掉「意义重大」这类没有具体信息的句子。", "「有高度」换成了 AI 能执行的具体动作。"],
+];
+const REDLINES = [
+  ["涉密不上网", "涉密文件、内部资料、领导讲话原文、人事信息，一律不贴进在线 AI。"],
+  ["数据必须核实", "AI 会一本正经地编文件号、日期和人名，用之前逐条核对原文。"],
+  ["初稿不是终稿", "AI 负责打草稿，观点、事实、口径由你把关。"],
+];
+const RESOURCES = [
+  ["gongwen-writing-zh", "https://github.com/L-LesterYu/OpenClaw-hot-skills-zh/blob/main/skills/gongwen-writing-zh/SKILL.md"],
+  ["EduPromptStudio", "https://github.com/chateldonKo/EduPromptStudio"],
+  ["humanizer-zh", "https://github.com/L-LesterYu/OpenClaw-hot-skills-zh/blob/main/skills/humanizer-zh/SKILL.md"],
+  ["awesome-deepseek-prompts", "https://github.com/langgptai/awesome-deepseek-prompts"],
+];
 const AI_MARKERS = ["值得注意", "综上所述", "众所周知", "不仅", "而且", "首先", "其次", "最后", "赋能", "抓手", "闭环", "生态", "具有重要意义", "注入", "强劲", "显著", "大幅", "进一步", "高质量", "携手", "共创", "美好明天", "新篇章", "新高度", "新局面"];
 const DEAI_PROMPT = "请把下面这段话改得更像人写的：删掉「值得注意的是」「综上所述」这类空转的开头结尾；少用「不仅……而且……」「首先……其次……最后」等机械连接词；去掉「赋能」「抓手」「闭环」「生态」等热词；句子长短交错；用具体数字和事例代替形容词。保留所有事实和数据，不要新增内容，不要改变原意。\n\n【粘贴正文】";
 const DEAI_TIPS = [
   ["砍掉机械连接词", "「不仅……而且……」「首先……其次……最后……」满篇飞，是最明显的 AI 痕迹。只留真正有逻辑关系的那几个。"],
   ["用数字和事例替掉形容词", "「显著提升」「大幅增长」不如「提升 12%」「减少 3 个环节」有说服力。"],
-  ["句子长短交错", "AI 写的句子长度几乎一样。让长句后面跟一个短句，节奏就出来了。"],
+  ["句子长短交错", "AI 写的句子长度几乎一样。长句后面跟一个短句，节奏就出来了。"],
   ["删掉空转的开头结尾", "「值得注意的是」「综上所述」「意义重大」这类没有信息量的话，直接删。"],
-  ["别每段都是总—分—总", "AI 爱把每段写成三句式。有的段一句话就够，有的段可以只讲一个事例。"],
-  ["少用热词", "「赋能」「抓手」「闭环」「生态」堆得越多，越像机器写的。用单位真实的工作术语。"],
-  ["加入本单位真实细节", "具体的科室名、地名、项目名、时间点，是 AI 写不出来、也最能去掉 AI 味的东西。"],
-  ["结尾别强行升华", "「让我们携手共创美好明天」式的结尾一眼假。用下一步的具体安排收尾更稳。"],
+  ["别每段都是总—分—总", "有的段一句话就够，有的段可以只讲一个事例。"],
+  ["少用热词", "「赋能」「抓手」「闭环」堆得越多，越像机器写的。用单位真实的工作术语。"],
+  ["加入本单位真实细节", "具体的科室名、地名、项目名、时间点，是最能去掉 AI 味的东西。"],
+  ["结尾别强行升华", "「让我们携手共创美好明天」式的结尾一眼假。用下一步的具体安排收尾。"],
 ];
 const DEAI_AI = "众所周知，数字化转型对企业发展具有重要意义。值得注意的是，我们不仅加强了平台建设，而且完善了管理机制，形成了完整的闭环生态，为企业高质量发展注入了强劲动力。";
 const DEAI_HUMAN = "今年 3 月上线的新平台把报销环节从 5 个减到 2 个，平均处理时间由 3 天缩到半天。配套的管理办法同步修订，明确了各部门的审核责任。下一步计划把合同审批也接入平台。";
 
-const CHECKLIST = [
-  ["结构检查", ["有引言段（背景 + 意义 + 目的）", "编号体系统一：一、→（一）→ 1. →（1）", "逻辑递进清晰：引言 → 现状 → 问题 → 建议", "没有自行添加落款"]],
-  ["事实检查", ["人物姓名、职务已交叉核实", "政策日期、文号已核对原文", "所有数据有来源", "没有 AI 编造的内容"]],
-  ["内容检查", ["每条建议含「主体 + 动作 + 目标 + 保障」", "建议有具体政策工具支撑", "引用的数据具体（金额、比例、条件）"]],
-  ["语言检查", ["没有口语化、商业化表述", "至少有 2 处亮点句式", "没有第一人称「我」「我们」", "读起来不像 AI 写的"]],
-];
-
-const QUIZ = [
-  ["公文编号体系的第二层应该用？", ["1. 2. 3.", "（一）（二）（三）", "第一、第二、第三", "①②③"], 1, "规范是：一、→（一）→ 1. →（1），全文只用一套编号体系。"],
-  ["下面哪种做法是对的？", ["把领导内部讲话原文贴进在线 AI 让它润色", "用已公开的材料或脱敏后的内容练习", "让 AI 编一个看起来像样的文件号", "AI 给的数据直接用，省得查"], 1, "保密是红线：涉密和内部敏感内容不能贴进在线模型；数据、文号必须人工核对。"],
-  ["写「建议」部分时，每条建议最好包含哪四要素？", ["背景、意义、问题、结论", "主体、动作、目标、保障", "时间、地点、人物、事件", "现状、原因、影响、责任"], 1, "谁来做、做什么、做到什么程度、用什么保障——四要素齐了，建议才可落地。"],
-  ["AI 生成的文件号、日期、人名，应该怎么处理？", ["看着合理就用", "让 AI 再确认一遍", "逐条核对原文后再用", "删掉所有引用"], 2, "AI 是在「接下文」而不是查资料，会一本正经地编，必须人工核对原文。"],
-  ["提示词万能公式不包括下面哪一项？", ["角色定位", "任务说明", "背景信息", "模型参数温度"], 3, "公式是：角色定位 + 任务说明 + 背景信息 + 具体要求 + 输出格式。"],
-  ["请示的规范结语是？", ["特此通知", "妥否，请批示", "特此函达", "请同志们抓好落实"], 1, "请示用「妥否，请批示」；通知用「特此通知」；函用「特此函达」「盼复」。"],
-  ["下面哪句话 AI 味最重？", ["今年 3 月上线新平台，报销环节从 5 个减到 2 个", "下一步计划把合同审批接入平台", "值得注意的是，这一举措具有重要意义，为高质量发展注入强劲动力", "配套管理办法同步修订，明确了审核责任"], 2, "空转的开头 + 「具有重要意义」「注入强劲动力」，是典型的 AI 套话。"],
-  ["公文的标题、正文分别用什么字体？", ["标题宋体，正文黑体", "标题方正小标宋，正文仿宋_GB2312", "标题楷体，正文宋体", "全部用微软雅黑"], 1, "标题方正小标宋二号居中，正文仿宋_GB2312 三号。具体以本单位规范为准。"],
-  ["用 AI 起草材料时，落款应该怎么处理？", ["让 AI 自动填上单位和日期", "不要加落款，除非明确要求", "让 AI 编一个日期", "每次都手动写在提示词里"], 1, "AI 容易编错日期，规范做法是不主动加落款，需要时由人补。"],
-  ["公文写作中，人称应该怎么处理？", ["多用「我们」显得亲切", "避免第一人称，使用客观表述", "用「小编」", "随便"], 1, "公文避免「我」「我们」等第一人称，用客观表述。"],
-];
-const RANKS = [[10, "材料大神", "出神入化，可以带徒弟了", "trophy"], [7, "金牌笔杆子", "基本功扎实，再练练就能独当一面", "award"], [4, "合格笔杆子", "已经入门，回头再看看第三关", "pen"], [0, "见习笔杆子", "没关系，从第一关重新走一遍", "spark"]];
-const REDLINES = [
-  ["保密红线不能碰", "涉密文件、内部资料、领导讲话原文、人事信息，一律不贴进在线大模型。先用公开材料或脱敏内容练习，正式使用前了解单位规定。"],
-  ["数据文件必须核实", "AI 说「某文件」「某数据」，必须查原文核对。官网才是权威，AI 只是草稿工。"],
-  ["贴合领导口味", "王局爱听数据？让 AI 多列数字；张书记喜欢排比？指令加「请用三组排比概括成效」；李主任讨厌虚词？直接「删除所有『进一步加强』类表述」。"],
-];
-const RESOURCES = [
-  ["gongwen-writing-zh", "规范手册", "最对口的公文写作规范：流程、结构、编号、核查清单、常用句式、禁用词、字体格式", "https://github.com/L-LesterYu/OpenClaw-hot-skills-zh/blob/main/skills/gongwen-writing-zh/SKILL.md"],
-  ["EduPromptStudio", "提示词生成器", "网页小工具，填几个空就生成一段完整提示词，覆盖 9 类材料", "https://github.com/chateldonKo/EduPromptStudio"],
-  ["humanizer-zh", "去 AI 味", "检测并消除 24 种 AI 写作痕迹，材料最后一步常用", "https://github.com/L-LesterYu/OpenClaw-hot-skills-zh/blob/main/skills/humanizer-zh/SKILL.md"],
-  ["Humanizer-zh", "去 AI 味", "上面那个的上游原版，中文去 AI 味提示词", "https://github.com/op7418/Humanizer-zh"],
-  ["awesome-deepseek-prompts", "经验贴", "「公文写作」一节：体制内用 AI 的三种用法和三条注意事项", "https://github.com/langgptai/awesome-deepseek-prompts"],
-];
-const ROUTE = [["第 1 周", "记住万能公式，用第一关拼出 3 条提示词"], ["第 2～3 周", "按 9 类文种各写一条，拿已公开的旧材料让 AI 重写，对比找差距"], ["第 4 周", "整理出本单位固定的「弹药库」：常用数据、本地案例、领导风格"], ["之后", "每次交稿前跑一遍第五关清单，AI 味重的段落用第四关洗一遍"]];
-
-/* ================= 状态 ================= */
-const KEY = "gw-progress-v1";
-let progress = {};
-try { progress = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { progress = {}; }
-const doneCount = () => STAGES.filter((s) => progress[s.id]).length;
+/* ---------- 工具 ---------- */
+const TABS = [["gen", "生成提示词"], ["types", "文种模板"], ["learn", "学写提示词"], ["deai", "去 AI 味"]];
+const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ic = (id) => `<svg class="ic"><use href="#i-${id}"/></svg>`;
-const copyBtn = (text, label) => `<button class="btn sm red-line" onclick="copyText(${JSON.stringify(text)}, this)">${ic("copy")}<span>${label}</span></button>`;
-
+const copyBtn = (text, label, fn) => `<button class="btn sm lite" onclick="${fn ? fn + "()" : `copyText(${JSON.stringify(text)}, this)`}">${ic("copy")}<span>${label}</span></button>`;
 let toastTimer;
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
-}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
 function copyText(text, btn) {
-  const after = () => {
-    toast("已复制，去 DeepSeek / 豆包粘贴吧");
-    if (btn) { const s = btn.querySelector("span"); const old = s.textContent; s.textContent = "已复制"; setTimeout(() => { s.textContent = old; }, 1500); }
-    onCopied(text);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(after).catch(() => fallbackCopy(text, after));
-  } else fallbackCopy(text, after);
+  const after = () => { toast("已复制，去 AI 工具里粘贴"); const s = btn && btn.querySelector("span"); if (s) { const o = s.textContent; s.textContent = "已复制"; setTimeout(() => s.textContent = o, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(after).catch(() => fallbackCopy(text, after));
+  else fallbackCopy(text, after);
 }
 function fallbackCopy(text, after) {
-  const ta = document.createElement("textarea");
-  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0";
   document.body.appendChild(ta); ta.focus(); ta.select();
   try { document.execCommand("copy"); after(); } catch (e) { toast("复制失败，请长按文字手动复制"); }
   document.body.removeChild(ta);
 }
-function complete(id) {
-  if (progress[id]) return;
-  progress[id] = true;
-  try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {}
-  refreshProgress();
-  const next = STAGES.find((s) => !progress[s.id]);
-  toast(next ? `通关！下一关：${next.no}「${next.title}」` : "六关全部通关，恭喜晋升 AI 笔杆子！");
+function openHelp() { $("helpModal").classList.add("show"); }
+function closeHelp() { $("helpModal").classList.remove("show"); try { localStorage.setItem("gw-help-seen", "1"); } catch (e) {} }
+function showTab(id) {
+  TABS.forEach(([k]) => { $("p-" + k).classList.toggle("on", k === id); $("t-" + k).classList.toggle("on", k === id); });
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  window.scrollTo({ top: 0 });
 }
-function resetProgress() {
-  progress = {};
-  try { localStorage.removeItem(KEY); } catch (e) {}
-  location.reload();
-}
-function refreshProgress() {
-  STAGES.forEach((s) => {
-    const el = document.getElementById("st-" + s.id);
-    if (el) { el.classList.toggle("done", !!progress[s.id]); el.innerHTML = `${progress[s.id] ? ic("stamp") + "已通关" : ic("check") + "未通关"}`; }
-    const li = document.getElementById("hl-" + s.id);
-    if (li) li.classList.toggle("done", !!progress[s.id]);
-    const pb = document.getElementById("pb-" + s.id);
-    if (pb) { pb.classList.toggle("done", !!progress[s.id]); pb.querySelector(".pn").innerHTML = progress[s.id] ? ic("check") : "✓"; }
-  });
-  const n = doneCount();
-  document.getElementById("navBar").style.width = (n / 6 * 100) + "%";
-  document.getElementById("navCount").textContent = n + "/6";
-  document.getElementById("navLinks").innerHTML = STAGES.map((s) => `<a href="#${s.id}" data-id="${s.id}" class="${progress[s.id] ? "done" : ""}"><span class="dot"></span>${s.title}</a>`).join("");
-  const next = STAGES.find((s) => !progress[s.id]);
-  document.getElementById("bottombar").innerHTML = next
-    ? `<span>已通关 ${n}/6</span><div class="pbar"><i style="width:${n / 6 * 100}%"></i></div><a href="#${next.id}">下一关：${next.title} ${ic("arrow")}</a>`
-    : `<span>六关全部通关，恭喜晋升 AI 笔杆子！</span><a href="#quiz">再看段位 ${ic("trophy")}</a>`;
-  const cta = document.getElementById("heroCta");
-  if (cta && next) cta.innerHTML = `${ic("spark")}<span>开始修炼：${next.no}「${next.title}」</span>${ic("arrow")}`;
-}
-function openHelp() { document.getElementById("helpModal").classList.add("show"); }
-function closeHelp() { document.getElementById("helpModal").classList.remove("show"); try { localStorage.setItem("gw-help-seen", "1"); } catch (e) {} }
 
-/* ================= 页面 ================= */
-function render() {
-  document.getElementById("app").innerHTML = `
-  <section class="hero" id="top"><div class="wrap hero-in">
-    <div>
-      <span class="badge"><span class="live"></span>猫爪文〔2026〕1 号 · 专为写材料的你印发</span>
-      <h1>写材料这件事<br>让 <em>AI</em> 替你打草稿</h1>
-      <p class="lead">六关修炼，把「公文提示词」从入门用到顺手。学会一套万能公式、九类文种模板，再顺手把 AI 味洗掉——材料还是你的，加班时间还给生活。</p>
-      <div class="hero-cta">
-        <a class="btn" id="heroCta" href="#formula"></a>
-        <button class="btn ghost" onclick="openHelp()">${ic("help")}先看怎么用</button>
+/* ---------- 生成提示词 ---------- */
+let form = { docType: "summary", topic: "", background: "", highlight: "", material: "", style: STYLES[0], words: "1500", ask: false, outline: false };
+const curDoc = () => DOC_TYPES.find((d) => d.key === form.docType);
+function renderGen() {
+  $("p-gen").innerHTML = `<div class="ph"><h1>填几个空，提示词自动生成</h1><p>带 * 的是必填项。填完点右边「复制提示词」。</p></div>
+  <div class="howto">${ic("bulb")}<span><b>怎么用：</b>不知道怎么填，先点「填个示例」看看别人是怎么写的，再换成自己的内容。</span></div>
+  <div class="gen">
+    <div class="card form">
+      <div class="lbl">写哪种材料</div>
+      <div class="chips" id="g-doc">${DOC_TYPES.map((d) => `<button class="chip" data-k="${d.key}" onclick="setDoc('${d.key}')">${d.name}</button>`).join("")}</div>
+      <div class="field" style="margin-top:14px"><div class="lbl">主题 *</div><input class="inp" id="g-topic" placeholder="如：2026 年度机关党建工作总结" oninput="onForm()"></div>
+      <div class="field"><div class="lbl">背景 * <small>为什么写、给谁看、今年做了什么</small></div><textarea class="inp" id="g-background" rows="3" placeholder="如：年底向市委直属机关工委书面汇报，读者重视数据。今年重点抓了品牌创建和作风建设……" oninput="onForm()"></textarea></div>
+      <div class="field"><div class="lbl">重点突出 <small>可不填</small></div><input class="inp" id="g-highlight" placeholder="如：品牌创建、作风建设两项成效" oninput="onForm()"></div>
+      <div class="field"><div class="lbl">已有素材 <small>可不填，填了稿子更像你单位的</small></div><textarea class="inp" id="g-material" rows="3" placeholder="粘贴工作要点、数据、时间……AI 只会用这些，不会自己编" oninput="onForm()"></textarea></div>
+      <div class="field"><div class="lbl">语言风格</div><div class="chips" id="g-style">${STYLES.map((s) => `<button class="chip" onclick="setStyle('${s}')">${s}</button>`).join("")}</div></div>
+      <div class="field"><div class="lbl">字数</div><select class="inp" id="g-words" onchange="onForm()"><option>800</option><option selected>1500</option><option>3000</option></select></div>
+      <div class="lbl">进阶选项</div>
+      <div class="switches">
+        <label class="sw"><input type="checkbox" id="g-ask" onchange="onForm()">让 AI 先问我几个问题，再动笔</label>
+        <label class="sw"><input type="checkbox" id="g-outline" onchange="onForm()">先出提纲，我确认后再写正文</label>
       </div>
-      <div class="hero-cta"><div class="type-box">今天想写一份 <b id="typed"></b><span class="caret"></span> ？</div></div>
+      <div style="margin-top:14px"><button class="link-btn" onclick="fillExample()">${ic("wand")}填个示例</button></div>
     </div>
-    <div>
-      <div class="notice">
-        <div class="seal">六关<br>通关</div>
-        <h3>修 炼 通 知</h3>
-        <div class="no">猫爪文〔2026〕1 号</div>
-        <p style="font-size:14px;margin:0">为进一步提升材料起草效率、减轻文字工作负担，经研究，决定举办「AI 笔杆子修炼营」。现将有关事项通知如下：</p>
-        <ol>${STAGES.map((s, i) => `<li id="hl-${s.id}"><span class="n">${i + 1}</span><span>${s.title}</span><small>${s.sub}</small></li>`).join("")}</ol>
-        <p style="font-size:14px;margin:10px 0 0;text-align:right;color:var(--ink-60)">特此通知。</p>
-      </div>
-    </div>
-  </div>
-  <div class="wrap"><div class="feats">
-    ${[["wand", "会拼就行", "不用编程、不用数学，五块积木拼出一条提示词"], ["lib", "拿来就用", "9 类文种模板，复制粘贴就能出初稿"], ["shield", "不踩红线", "保密、核实、去 AI 味，交稿前心里有底"]].map((f) => `<div class="feat"><span class="fi">${ic(f[0])}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}
-  </div></div></section>
-
-  ${stageShell("formula", `${blocksHtml()}<div class="builder">
-    <div class="card panel">
-      <div class="panel-top"><h3>填写积木</h3><button class="link-btn" onclick="fillExample()">${ic("wand")}一键填示例</button></div>
-      <label class="field"><span>你是谁（角色定位）</span><input class="inp" id="f-role" placeholder="单位 + 岗位，如：某市委办公室文字秘书" oninput="onForm()"></label>
-      <div class="row2">
-        <label class="field"><span>写什么（文种）</span><select class="inp" id="f-docType" onchange="onForm()">${DOC_TYPES.map((d) => `<option value="${d.key}">${d.name}</option>`).join("")}</select></label>
-        <label class="field"><span>主题（任务说明）</span><input class="inp" id="f-topic" placeholder="关于……的……" oninput="onForm()"></label>
-      </div>
-      <label class="field"><span>背景信息</span><textarea class="inp" id="f-background" rows="3" placeholder="什么时候、因为什么事、要达到什么目的……" oninput="onForm()"></textarea><small>时间、起因、目的、涉及的政策文件</small></label>
-      <label class="field"><span>结构要求（已按文种自动带出）</span><input class="inp" id="f-structure" readonly></label>
-      <label class="field"><span>重点突出</span><input class="inp" id="f-highlight" placeholder="要强调的成果或要求" oninput="onForm()"></label>
-      <div class="row2">
-        <div class="field"><span>语言风格</span><div class="chips" id="f-style">${STYLES.map((s) => `<button class="chip" onclick="setStyle('${s}')">${s}</button>`).join("")}</div></div>
-        <label class="field"><span>字数</span><select class="inp" id="f-words" onchange="onForm()"><option>800</option><option selected>1500</option><option>3000</option></select></label>
-      </div>
-    </div>
-    <div class="preview-stick">
+    <div class="right">
       <div class="preview">
-        <div class="preview-head"><b>生成的提示词</b><button class="btn sm red-line" id="copyPrompt">${ic("copy")}<span>复制提示词</span></button></div>
-        <pre id="preview"></pre>
-        <div class="preview-foot">复制后粘贴到 DeepSeek / 豆包 / Kimi，AI 就会按这套要求出稿。再把自己的真实素材喂进去，效果更好。</div>
+        <div class="preview-head"><b>你的提示词</b><button class="btn sm lite" id="g-copy" onclick="copyText(buildPrompt(), this)">${ic("copy")}<span>复制提示词</span></button></div>
+        <pre id="g-preview"></pre>
+        <div class="preview-foot">复制后粘贴到 DeepSeek、豆包、Kimi 任意一个。想理解每句话为什么这么写，去看「学写提示词」。</div>
       </div>
-      <div class="tip-box" id="f-tip">${ic("bulb")}<span>通关条件：把「你是谁」「主题」「背景信息」三块积木填上，提示词就能用了。</span></div>
+      <div class="tip-box" id="g-tip"></div>
     </div>
-  </div>`, "把「你是谁」「主题」「背景信息」三块积木填上，自动通关。")}
+  </div>`;
+}
+const v = (id) => { const el = $(id); return el ? el.value.trim() : ""; };
+function readForm() { form = { docType: form.docType, topic: v("g-topic"), background: v("g-background"), highlight: v("g-highlight"), material: v("g-material"), style: form.style, words: v("g-words") || "1500", ask: $("g-ask").checked, outline: $("g-outline").checked }; }
+function buildPrompt() {
+  const d = curDoc(), L = [];
+  L.push(`你是一位有十年经验的机关文字秘书，擅长党政机关公文写作。`);
+  L.push(`请起草一份${d.name}，主题是「${form.topic || "【主题】"}」。`);
+  L.push(`背景：${form.background || "【为什么写、给谁看、做了哪些工作】"}`);
+  L.push(`结构要求：${d.structure.map((s, i) => "①②③④⑤⑥"[i] + s).join(" ")}`);
+  if (form.highlight) L.push(`重点突出：${form.highlight}`);
+  if (form.material) L.push(`以下是可用素材，请只使用这些内容，不要补充素材以外的数据或事例：\n${form.material}`);
+  L.push(`语言风格：${form.style}，字数约 ${form.words} 字。${d.ending ? `以「${d.ending}」结尾。` : ""}`);
+  L.push(`格式要求：按「一、（一）1.」分级编号；不编造数据、文件号和人名，不确定处标（待核实）；不要加落款。`);
+  if (form.ask && form.outline) L.push(`动笔前，先列出你需要我补充的 3 个问题，并给出三级提纲，等我确认后再写正文。`);
+  else if (form.ask) L.push(`动笔前，先列出你需要我补充的 3 个问题，等我回答后再写。`);
+  else if (form.outline) L.push(`请先给出三级提纲，等我确认后再写正文。`);
+  return L.join("\n");
+}
+function onForm() {
+  readForm();
+  document.querySelectorAll("#g-doc .chip").forEach((c) => c.classList.toggle("on", c.dataset.k === form.docType));
+  document.querySelectorAll("#g-style .chip").forEach((c) => c.classList.toggle("on", c.textContent === form.style));
+  $("g-preview").textContent = buildPrompt();
+  const ok = form.topic && form.background, tip = $("g-tip");
+  tip.classList.toggle("ok", !!ok);
+  tip.innerHTML = `${ic(ok ? "check" : "bulb")}<span>${ok ? "可以用了。背景写得越具体，稿子越不像模板。" : "还差" + [!form.topic && "「主题」", !form.background && "「背景」"].filter(Boolean).join("和") + "。填上以后提示词里就不会有【】。"}</span>`;
+}
+function setDoc(k) { form.docType = k; onForm(); }
+function setStyle(s) { form.style = s; onForm(); }
+function fillExample() { ["docType", "topic", "background", "highlight", "material", "style", "words", "ask", "outline"].forEach((k) => { const el = $("g-" + k); if (!el) return; if (el.type === "checkbox") el.checked = EXAMPLE[k]; else el.value = EXAMPLE[k]; }); onForm(); $("g-preview").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 
-  ${stageShell("templates", `<div class="docs" id="docs"></div><div id="docCard"></div>`, "浏览 3 类文种，或复制任意一条模板，自动通关。")}
+/* ---------- 文种模板 ---------- */
+let docSel = "notice";
+function renderTypes() {
+  $("p-types").innerHTML = `<div class="ph"><h1>九类常用材料，复制即用</h1><p>点文种名切换。【】里换成自己的内容。想加背景和要求，到「生成提示词」里填。</p></div>
+  <div class="docs" id="doc-btns">${DOC_TYPES.map((d) => `<button class="doc-btn" data-k="${d.key}" onclick="selDoc('${d.key}')"><b>${d.name}</b><small>${d.scene.split("、")[0]}等</small></button>`).join("")}</div>
+  <div id="doc-card"></div>`;
+  selDoc(docSel);
+}
+function selDoc(k) {
+  docSel = k;
+  document.querySelectorAll(".doc-btn").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  const d = DOC_TYPES.find((x) => x.key === k);
+  $("doc-card").innerHTML = `<div class="card doc-card fade">
+    <div class="doc-head"><div><h3>${d.name}</h3><p>适用：${d.scene}</p></div>${copyBtn(d.prompt, "复制这条提示词")}</div>
+    <div class="doc-body">
+      <div><div class="lbl">提示词</div><pre>${esc(d.prompt)}</pre><div class="note">${ic("bulb")}${d.tip}</div></div>
+      <div><div class="lbl">这类材料的结构</div><ol class="steps">${d.structure.map((s, i) => `<li><i>${i + 1}</i>${s}</li>`).join("")}</ol>${d.ending ? `<div class="note red">${ic("check")}规范结语：${d.ending}</div>` : ""}</div>
+    </div>
+  </div>`;
+}
 
-  ${stageShell("rules", `<div class="tabs" id="tabs"></div><div class="card tab-panel" id="tabPanel"></div>`, "浏览 4 个速查页，或把禁用词卡片全部翻完，自动通关。")}
+/* ---------- 学写提示词 ---------- */
+let blk = "role", vs = "good";
+function renderLearn() {
+  $("p-learn").innerHTML = `
+  <div class="ph"><h1>一条好提示词，由五块组成</h1><p>写提示词不需要学编程，只要把这五块说清楚。生成页的每个空，对应的就是其中一块。</p></div>
+  <div class="howto">${ic("bulb")}<span><b>怎么用：</b>先点下面的五块，看每块「怎么写」和「别怎么写」；再看一遍对比演示；最后做三道改一改的小练习。</span></div>
 
-  ${stageShell("deai", `<div class="grid2">
-    <div class="card panel">
-      <div class="panel-top"><h3>${ic("flask")}AI 套话检测器</h3><button class="link-btn" onclick="runExample()">${ic("wand")}试试 AI 味示例</button></div>
-      <textarea class="inp" id="deaiText" rows="6" placeholder="把 AI 写的段落粘进来，看看有多少套话……"></textarea>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px">
-        <button class="btn" onclick="runDetect()">${ic("flask")}开始检测</button>
-        <span id="deaiCount" style="font-size:12px;color:var(--ink-60)"></span>
-      </div>
+  <section class="sec" style="margin-top:0"><h2><span class="no">1</span>五块积木，一块一块看</h2><p class="sd">点任意一块，右边会显示写法、示例和常见错误。</p>
+    <div class="blocks">${BLOCKS.map((b) => `<button class="blk" id="blk-${b.k}" onclick="setBlk('${b.k}')"><b>${b.t}</b><i>${b.s}</i></button>`).join("")}</div>
+    <div class="card bd" id="blk-detail"></div>
+    <div class="tip-box">${ic("bulb")}<span>记不住五块也没关系：先保证「写什么」和「背景」说清楚，就已经比大多数人的提示词好了。</span></div>
+  </section>
+
+  <section class="sec"><h2><span class="no">2</span>同一个需求，两种写法</h2><p class="sd">左边是提示词，右边是 AI 给出的结果（示意）。</p>
+    <div class="vs"><button id="vs-bad" class="b" onclick="setVs('bad')">随手写的</button><button id="vs-good" class="g" onclick="setVs('good')">按五块拼的</button></div>
+    <div class="card out" id="vs-out"></div>
+  </section>
+
+  <section class="sec"><h2><span class="no">3</span>八个进阶用法</h2><p class="sd">每张卡片下面的话可以直接加在你的提示词末尾。</p>
+    <div class="tricks">${TRICKS.map((t, i) => `<div class="card trick"><div class="th"><i>${i + 1}</i><b>${t[0]}</b></div><p>${t[1]}</p><code>${esc(t[2])}</code>${copyBtn(t[2], "复制这句话")}</div>`).join("")}</div>
+  </section>
+
+  <section class="sec"><h2><span class="no">4</span>改一改</h2><p class="sd">左边是一条随手写的提示词，想想你会怎么改，然后点「看参考答案」。</p>
+    <div class="drills">${DRILLS.map((d, i) => `<div class="card drill" id="drill-${i}"><div class="q">练习 ${i + 1}</div><div class="bad">${esc(d[0])}</div><div class="ans"><div class="good">${esc(d[1])}</div><div class="why">${ic("check")} ${d[2]}</div></div><button class="btn sm ghost" onclick="openDrill(${i})">看参考答案</button></div>`).join("")}</div>
+    <div class="tip-box" style="margin-top:12px">${ic("spark")}<span>参考答案不是唯一答案。只要把「角色、写什么、背景、要求」说清楚了，就是一条好提示词。</span></div>
+  </section>
+
+  <section class="sec"><h2><span class="no">5</span>三条底线</h2><p class="sd">技巧可以慢慢学，这三条从第一天就要守住。</p>
+    <div class="redline">${REDLINES.map((r) => `<div class="rl"><b>${ic("shield")}${r[0]}</b><p>${r[1]}</p></div>`).join("")}</div>
+  </section>
+
+  <section class="sec"><h2><span class="no">6</span>想深入，看这几份</h2><p class="sd">GitHub 上的开源资料，点开新窗口。</p>
+    <div class="res">${RESOURCES.map((r) => `<a href="${r[1]}" target="_blank" rel="noopener">${r[0]}${ic("ext")}</a>`).join("")}</div>
+  </section>`;
+  setBlk("role"); setVs("good");
+}
+function setBlk(k) {
+  blk = k; BLOCKS.forEach((b) => $("blk-" + b.k).classList.toggle("on", b.k === k));
+  const b = BLOCKS.find((x) => x.k === k);
+  $("blk-detail").innerHTML = `<div class="fade"><h3>${b.t}：${b.h}</h3><p class="why">${b.w}</p>
+    <div class="eg"><div class="bad"><div class="t">${ic("x")}不要这样写</div><pre>${esc(b.bad)}</pre><div class="c">${b.c}</div></div><div class="good"><div class="t">${ic("check")}这样写</div><pre>${esc(b.good)}</pre></div></div></div>`;
+}
+function setVs(k) {
+  vs = k; $("vs-bad").classList.toggle("on", k === "bad"); $("vs-good").classList.toggle("on", k === "good");
+  const o = VS[k];
+  $("vs-out").className = "card out " + (k === "bad" ? "b" : "g");
+  $("vs-out").innerHTML = `<div class="fade"><div class="ol">提示词</div><pre>${esc(o.prompt)}</pre><div class="ol">AI 的结果（示意）</div><pre>${esc(o.out)}</pre><div class="verdict">${o.why}</div></div>`;
+}
+function openDrill(i) { $("drill-" + i).classList.add("open"); }
+
+/* ---------- 去 AI 味 ---------- */
+function renderDeai() {
+  $("p-deai").innerHTML = `<div class="ph"><h1>看看这段话像不像 AI 写的</h1><p>把 AI 写的段落贴进来，标红的地方就是最该改的。</p></div>
+  <div class="howto">${ic("bulb")}<span><b>怎么用：</b>文字只在你自己的浏览器里检测，不会上传。先点「试试示例」看看效果。</span></div>
+  <div class="deai">
+    <div class="card form">
+      <textarea class="inp" id="deaiText" rows="7" placeholder="把 AI 写的段落粘进来……"></textarea>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0"><button class="btn" onclick="runDetect()">${ic("flask")}开始检测</button><button class="link-btn" onclick="runDetect(true)">${ic("wand")}试试示例</button><span id="deaiCount" style="font-size:12px;color:var(--ink-60)"></span></div>
       <div id="deaiResult"></div>
+      <div class="note">${ic("bulb")}检测只认常见套话，是个粗略提示，不是标准。最终以「读起来像不像你们单位写的」为准。</div>
     </div>
-    <div class="tips">${DEAI_TIPS.map((t, i) => `<div class="tip"><div class="th"><i>${i + 1}</i><b>${t[0]}</b></div><p>${t[1]}</p></div>`).join("")}</div>
+    <div class="tips">${DEAI_TIPS.map((t, i) => `<div class="card tip"><div class="th"><i>${i + 1}</i><b>${t[0]}</b></div><p>${t[1]}</p></div>`).join("")}</div>
   </div>
   <div class="compare">
-    <div class="cmp"><div class="ch"><span>AI 味版</span><span class="pill r">检测器报警</span></div>${DEAI_AI}</div>
-    <div class="cmp"><div class="ch"><span>人味版</span><span class="pill g">通过检测</span></div>${DEAI_HUMAN}</div>
+    <div class="cmp"><div class="ch"><span>AI 味版</span><span>检测器报警</span></div>${DEAI_AI}</div>
+    <div class="cmp"><div class="ch"><span>人味版</span><span>通过</span></div>${DEAI_HUMAN}</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:16px">
-    <span style="font-size:12px;color:var(--ink-60)">改不动的时候，把这段提示词连同正文一起发给 AI：</span>
-    ${copyBtn(DEAI_PROMPT, "复制「去 AI 味」提示词")}
-  </div>`, "用检测器跑一段文字，自动通关。")}
-
-  ${stageShell("checklist", `<div class="ck-top">
-    <div class="ring"><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(28,25,23,0.1)" stroke-width="6"/><circle id="ringArc" cx="40" cy="40" r="34" fill="none" stroke="#b91c1c" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 214" style="transition:stroke-dasharray .5s"/></svg><span id="ringPct">0%</span></div>
-    <div class="tx"><b id="ckTitle">已核对 0 / 15 项</b><span id="ckSub">把下面每一项都点一遍。全部打勾后自动通关。</span></div>
-    <div class="stamp" id="stamp">${ic("stamp")}</div>
-  </div>
-  <div class="ck-groups">${CHECKLIST.map((g, gi) => `<div class="card ck-g"><h3>${g[0]}<small id="ckg-${gi}">0/${g[1].length}</small></h3><ul>${g[1].map((it, i) => `<li><button class="ck" id="ck-${gi}-${i}" onclick="toggleCk(${gi},${i})"><span class="bx">${ic("check")}</span>${it}</button></li>`).join("")}</ul></div>`).join("")}</div>
-  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="link-btn" onclick="resetCk()">${ic("refresh")}重置清单</button></div>`, "15 项全部打勾，自动通关。")}
-
-  ${stageShell("quiz", `<div class="card quiz" id="quizBox"></div>
-  <div class="redlines"><h3>${ic("alert")}三条红线，比任何技巧都重要</h3><div class="rls">${REDLINES.map((r, i) => `<div class="rl"><div class="rh"><i>${i + 1}</i><b>${r[0]}</b></div><p>${r[1]}</p></div>`).join("")}</div></div>`, "答完 10 道题，自动通关。")}
-
-  <section class="res" id="resources"><div class="wrap g">
-    <div><span class="k">${ic("grad")}学习路线</span><h2>一个月，从会拼到顺手</h2><ol class="steps-route">${ROUTE.map((r, i) => `<li><i>${i + 1}</i><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join("")}</ol></div>
-    <div><span class="k">${ic("ext")}GitHub 资料库</span><h2>想深入，看这几份</h2><div class="res-list">${RESOURCES.map((r) => `<a class="res-item" href="${r[3]}" target="_blank" rel="noopener"><div style="flex:1"><b>${r[0]}</b><span class="pill">${r[1]}</span><p>${r[2]}</p></div>${ic("ext")}</a>`).join("")}</div></div>
-  </div></section>
-  <footer><div class="wrap in"><span>AI 笔杆子修炼营 · 规范部分整理自开源项目 gongwen-writing-zh，格式细则以本单位规范为准</span><button onclick="resetProgress()">清除通关记录</button></div></footer>`;
-  renderDocs("notice"); renderTabs("numbering"); onForm(); renderQuiz(); refreshProgress();
-  document.getElementById("copyPrompt").addEventListener("click", function () { copyText(buildPrompt(), this); });
+  <div class="tip-box" style="margin-top:16px">${ic("spark")}<span>自己改不动，就把这段话连同正文一起发给 AI。</span>${copyBtn(DEAI_PROMPT, "复制「去 AI 味」提示词")}</div>`;
 }
-
-function stageShell(id, body, passText) {
-  const s = STAGES.find((x) => x.id === id);
-  return `<section class="stage" id="${id}"><div class="wrap fade">
-    <div class="stage-head"><div><span class="tag">${ic(s.icon)}${s.no}</span><h2>${s.title}</h2><p>${s.sub}</p></div><span class="status" id="st-${id}"></span></div>
-    <div class="howto">${ic("bulb")}<span><b>怎么用：</b>${s.howto}</span></div>
-    ${body}
-    <div class="pass-box" id="pb-${id}"><span class="pn"></span><span>通关条件：${passText}</span></div>
-  </div></section>`;
-}
-function blocksHtml() {
-  return `<div class="blocks">${FORMULA_BLOCKS.map((b) => `<div class="block" id="blk-${b.key}">${ic(b.icon)}<b>${b.title}</b><i>${b.tip}</i></div>`).join("")}</div>`;
-}
-
-/* ---------- 第一关 ---------- */
-let form = { role: "", docType: "notice", topic: "", background: "", highlight: "", style: STYLES[0], words: "1500" };
-function curDoc() { return DOC_TYPES.find((d) => d.key === form.docType) || DOC_TYPES[0]; }
-function buildPrompt() {
-  const d = curDoc();
-  return [
-    `你是一位${form.role.trim() || "【单位/岗位】"}，擅长党政机关公文写作。`,
-    `请起草一份${d.name}，主题是「${form.topic.trim() || "【主题】"}」。`,
-    `背景：${form.background.trim() || "【时间、起因、目的、政策依据】"}`,
-    `结构要求：${d.structure.map((s, i) => "①②③④⑤⑥"[i] + s).join(" ")}`,
-    `重点突出：${form.highlight.trim() || "【要强调的成果或要求】"}`,
-    `语言风格：${form.style}，字数约 ${form.words} 字。${d.ending ? "以「" + d.ending + "」结尾。" : ""}`,
-    `格式要求：按「一、（一）1.」编号体系，不编造数据、文件号和人名，不确定处用（待核实）标出；不要加落款。`,
-  ].join("\n");
-}
-function v(id) { const el = document.getElementById("f-" + id); return el ? el.value : ""; }
-function onForm() {
-  form = { role: v("role"), docType: v("docType"), topic: v("topic"), background: v("background"), highlight: v("highlight"), style: form.style, words: v("words") };
-  document.getElementById("f-structure").value = curDoc().structure.join(" → ");
-  document.querySelectorAll("#f-style .chip").forEach((c) => c.classList.toggle("on", c.textContent === form.style));
-  document.getElementById("preview").textContent = buildPrompt();
-  const filled = { role: !!form.role.trim(), task: !!form.topic.trim(), background: !!form.background.trim(), requirements: !!form.highlight.trim(), format: true };
-  FORMULA_BLOCKS.forEach((b) => document.getElementById("blk-" + b.key).classList.toggle("on", !!filled[b.key]));
-  const ready = filled.role && filled.task && filled.background;
-  const tip = document.getElementById("f-tip");
-  tip.classList.toggle("ok", ready);
-  tip.innerHTML = `${ic(ready ? "check" : "bulb")}<span>${ready ? "第一关通关！三个核心积木（角色、任务、背景）都填好了，复制提示词去试试吧。" : "通关条件：把「你是谁」「主题」「背景信息」三块积木填上，提示词就能用了。"}</span>`;
-  if (ready) complete("formula");
-}
-function setStyle(s) { form.style = s; onForm(); }
-function fillExample() {
-  Object.keys(EXAMPLE).forEach((k) => { const el = document.getElementById("f-" + k); if (el && k !== "style") el.value = EXAMPLE[k]; });
-  form.style = EXAMPLE.style; onForm();
-  document.getElementById("preview").scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-/* ---------- 第二关 ---------- */
-let seenDocs = new Set(["notice"]), copiedTpl = false;
-function renderDocs(key) {
-  document.getElementById("docs").innerHTML = DOC_TYPES.map((d) => `<button class="doc-btn" onclick="selDoc('${d.key}')"><b>${d.name}</b><small>${d.scene.split("、")[0]}等</small></button>`).join("");
-  selDoc(key, true);
-}
-function selDoc(key, silent) {
-  seenDocs.add(key);
-  document.querySelectorAll(".doc-btn").forEach((b) => b.classList.toggle("on", b.getAttribute("onclick").includes("'" + key + "'")));
-  const d = DOC_TYPES.find((x) => x.key === key);
-  document.getElementById("docCard").innerHTML = `<div class="card doc-card fade">
-    <div class="doc-head"><div><h3>${d.name}</h3><p>适用场景：${d.scene}</p></div>${copyBtn(d.prompt, "复制这条提示词")}</div>
-    <div class="doc-body">
-      <div><div class="lbl">提示词模板</div><pre>${esc(d.prompt)}</pre><div class="ending" style="background:var(--amber-soft);color:#78350f">${ic("spark")} 小贴士：${d.tip}</div></div>
-      <div><div class="lbl">推荐结构</div><ol class="steps">${d.structure.map((s, i) => `<li><i>${i + 1}</i>${s}</li>`).join("")}</ol>${d.ending ? `<div class="ending">${ic("check")} 规范用语：${d.ending}</div>` : ""}</div>
-    </div>
-    <div class="doc-foot"><span>【】里的内容换成自己的。结构要求会随文种自动变化，也可在第一关的拼装器里直接选。</span><span>已浏览 <b id="seenCount">${seenDocs.size}</b>/${DOC_TYPES.length} 类${copiedTpl ? " · 已复制" : ""}</span></div>
-  </div>`;
-  if (!silent && (copiedTpl || seenDocs.size >= 3)) complete("templates");
-}
-function onCopied(text) {
-  if (DOC_TYPES.some((d) => d.prompt === text)) {
-    copiedTpl = true; complete("templates");
-    const f = document.querySelector(".doc-foot span:last-child");
-    if (f) f.innerHTML = `已浏览 <b>${seenDocs.size}</b>/${DOC_TYPES.length} 类 · 已复制`;
-  }
-}
-
-/* ---------- 第三关 ---------- */
-const TABS = [["numbering", "编号体系"], ["structure", "结构模板"], ["suggest", "建议四要素"], ["phrases", "常用句式"], ["banned", "禁用词表"], ["fonts", "字体格式"]];
-let visitedTabs = new Set(["numbering"]), lvl = 1, flipped = new Set();
-function renderTabs(key) {
-  visitedTabs.add(key);
-  document.getElementById("tabs").innerHTML = TABS.map((t) => `<button class="tab" onclick="renderTabs('${t[0]}')">${visitedTabs.has(t[0]) && t[0] !== key ? ic("check") : ""}${t[1]}</button>`).join("");
-  document.querySelectorAll(".tab").forEach((b, i) => b.classList.toggle("on", TABS[i][0] === key));
-  const P = document.getElementById("tabPanel");
-  if (key === "numbering") P.innerHTML = `<div class="grid2 fade"><div>${NUMBERING.map((n) => `<button class="lvl" id="lvl-${n.l}" onclick="setLvl(${n.l})"><span class="ln">${n.l}</span><span><small>${n.f}</small><b>${n.e}</b></span><em>${n.n}</em></button>`).join("")}<p style="font-size:12px;color:var(--ink-60);margin:4px 0 0">核心规则：全文只用一套编号体系，禁止混用。</p></div><div class="demo"><div class="t">关于 XX 工作的情况报告</div>${DEMO.map((d) => `<div style="padding-left:${(d.l - 1) * 16}px"><span id="dm-${d.l}">${d.t}</span></div>`).join("")}<p style="font-size:11px;margin:10px 0 0;font-family:var(--sans)">点击左侧层级，看它在正文里的位置。</p></div></div>`;
-  if (key === "structure") P.innerHTML = `<div class="grid2 fade"><ul class="struct">${STRUCTURE.map((s) => `<li><b>${s[0]}</b><span>${s[1]}${s[2] ? `<small>${s[2]}</small>` : ""}</span></li>`).join("")}</ul><div style="font-size:14px;color:var(--ink-60)"><p style="margin:0 0 8px;font-weight:600;color:var(--ink)">逻辑递进链</p><div class="chain">${["引言", "现状 / 背景", "问题 / 风险", "建议"].map((t, i) => `${i ? "<em>→</em>" : ""}<span>${t}</span>`).join("")}</div><p style="margin:16px 0 8px;font-weight:600;color:var(--ink)">修辞手法（每篇至少 2 处）</p><div class="fourwords">${RHETORIC.map((r) => `<span>${r[0]}<small style="font-family:var(--sans);color:var(--ink-40);margin-left:4px">${r[1]}</small></span>`).join("")}</div></div></div>`;
-  if (key === "suggest") P.innerHTML = `<div class="fade"><div class="elems">${FOUR.map((f, i) => `<div class="elem"><small>要素 ${i + 1}</small><b>${f[0]}</b><span>${f[1]}</span><i>${f[2]}</i></div>`).join("")}</div><div class="grid2" style="margin-top:18px"><div><div class="lbl">建议子项的标准写法</div><pre class="dark-pre">（X）四字动词短语。宏观定位 + 具体措施 + 政策依据 + 实施路径。
-
-一是……。具体措施，引用政策 / 数据。
-二是……。具体措施，引用政策 / 数据。
-三是……。具体措施，引用政策 / 数据。</pre></div><div><div class="lbl">四字动词短语参考</div><div class="fourwords">${FOURWORDS.map((w) => `<span>${w}</span>`).join("")}</div><div class="lbl" style="margin-top:14px">风险分析「四段式」</div><div class="chain">${RISK.map((s, i) => `${i ? "<em>→</em>" : ""}<span style="background:#fff;color:var(--ink);border:1px solid var(--ink-15)">${i + 1}. ${s}</span>`).join("")}</div></div></div></div>`;
-  if (key === "phrases") P.innerHTML = `<div class="phrases fade">${Object.entries(PHRASES).map(([c, list]) => `<div><div class="ph-cat">${c}</div>${list.map((p) => `<button class="ph" onclick="copyText(${JSON.stringify(p)}, this)"><span>${p}</span><small>点击复制</small></button>`).join("")}</div>`).join("")}</div>`;
-  if (key === "banned") P.innerHTML = `<p style="font-size:12px;color:var(--ink-60);margin:0 0 12px">点击卡片翻面，看替换写法。</p><div class="flips fade">${BANNED.map((w, i) => `<button class="flip" id="flip-${i}" onclick="flip(${i})"><span class="flip-in"><span class="face front"><small>别这样写</small><b>${w[0]}</b><small>点击翻面</small></span><span class="face back"><small>换成这样</small><b>${w[1]}</b><small>再点翻回去</small></span></span></button>`).join("")}</div><div style="display:flex;gap:14px;align-items:center;margin-top:12px;font-size:12px;color:var(--ink-60)"><span>已翻 ${flipped.size}/${BANNED.length}</span>${flipped.size ? `<button class="link-btn" onclick="unflipAll()" style="min-height:28px">${ic("refresh")}全部翻回</button>` : ""}</div>`;
-  if (key === "fonts") P.innerHTML = `<div class="grid2 fade"><table class="fonts"><thead><tr><th>元素</th><th>字体</th><th>字号</th><th>说明</th></tr></thead><tbody>${FONTS.map((f) => `<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join("")}</tbody></table><div class="plain"><b>段落与页面</b><ul><li>首行缩进：2 个汉字</li><li>行间距：固定值 29 磅</li><li>页边距：上 3.7cm、下 3.2cm、左 2.8cm、右 2.6cm</li><li>日期格式统一：XXXX 年 X 月 X 日</li><li>中英文之间加一个半角空格，专有名词全文一致</li></ul><p style="font-size:12px;color:var(--ink-40);margin:10px 0 0">各单位的格式细则可能略有差异，以本单位规范为准。</p></div></div>`;
-  applyLvl(); applyFlips();
-  if (visitedTabs.size >= 4 || flipped.size === BANNED.length) complete("rules");
-}
-function applyLvl() { NUMBERING.forEach((n) => { const b = document.getElementById("lvl-" + n.l), d = document.getElementById("dm-" + n.l); if (b) { b.classList.toggle("on", lvl === n.l); d.classList.toggle("hl", lvl === n.l); } }); }
-function applyFlips() { BANNED.forEach((w, i) => { const el = document.getElementById("flip-" + i); if (el) el.classList.toggle("on", flipped.has(i)); }); }
-function setLvl(n) { lvl = n; applyLvl(); }
-function flip(i) { flipped.has(i) ? flipped.delete(i) : flipped.add(i); applyFlips(); const c = document.querySelector("#tabPanel .flips + div span"); if (c) c.textContent = `已翻 ${flipped.size}/${BANNED.length}`; if (flipped.size === BANNED.length) complete("rules"); }
-function unflipAll() { flipped.clear(); renderTabs("banned"); }
-
-/* ---------- 第四关 ---------- */
 function analyze(text) {
-  const hits = [];
-  AI_MARKERS.forEach((m) => { let i = text.indexOf(m); while (i !== -1) { hits.push({ m, i }); i = text.indexOf(m, i + m.length); } });
-  hits.sort((a, b) => a.i - b.i);
-  let cur = 0, html = "";
+  const hits = []; AI_MARKERS.forEach((m) => { let i = text.indexOf(m); while (i !== -1) { hits.push({ m, i }); i = text.indexOf(m, i + m.length); } });
+  hits.sort((a, b) => a.i - b.i); let cur = 0, html = "";
   hits.forEach((h) => { if (h.i > cur) html += esc(text.slice(cur, h.i)); html += `<mark>${esc(h.m)}</mark>`; cur = h.i + h.m.length; });
-  if (cur < text.length) html += esc(text.slice(cur));
-  return { n: hits.length, html };
+  return { n: hits.length, html: html + esc(text.slice(cur)) };
 }
 function runDetect(example) {
-  const ta = document.getElementById("deaiText");
-  if (example) ta.value = DEAI_AI;
+  const ta = $("deaiText"); if (example) ta.value = DEAI_AI;
   if (!ta.value.trim()) { toast("先粘贴一段文字再检测"); return; }
-  const r = analyze(ta.value);
-  const cls = r.n === 0 ? "g" : r.n <= 3 ? "a" : "r";
+  const r = analyze(ta.value), cls = r.n === 0 ? "g" : r.n <= 3 ? "a" : "r";
   const name = r.n === 0 ? "人味十足" : r.n <= 3 ? "略有 AI 味" : r.n <= 7 ? "AI 味偏重" : "AI 味浓烈";
-  const desc = r.n === 0 ? "几乎没检测到 AI 套话，读起来像真人写的。" : r.n <= 3 ? "有几处套话，顺手改掉就更自然。" : "套话比较多，建议按旁边 8 条技巧过一遍。";
-  document.getElementById("deaiCount").innerHTML = `检测到 <b style="color:var(--${cls === "g" ? "green" : cls === "a" ? "amber" : "red"})">${r.n}</b> 处套话`;
-  document.getElementById("deaiResult").innerHTML = `<div class="result ${cls} fade"><b class="t">${name}</b><div>${desc}</div><div class="txt">${r.html}</div></div>`;
-  complete("deai");
-}
-function runExample() { runDetect(true); }
-
-/* ---------- 第五关 ---------- */
-const checked = new Set();
-function toggleCk(g, i) {
-  const k = g + "-" + i; checked.has(k) ? checked.delete(k) : checked.add(k);
-  document.getElementById("ck-" + k).classList.toggle("on", checked.has(k));
-  const total = CHECKLIST.reduce((n, c) => n + c[1].length, 0);
-  CHECKLIST.forEach((c, gi) => { document.getElementById("ckg-" + gi).textContent = c[1].filter((_, i) => checked.has(gi + "-" + i)).length + "/" + c[1].length; });
-  const all = checked.size === total;
-  document.getElementById("ringPct").textContent = Math.round(checked.size / total * 100) + "%";
-  document.getElementById("ringArc").setAttribute("stroke-dasharray", `${checked.size / total * 214} 214`);
-  document.getElementById("ckTitle").textContent = all ? "全部核对完毕，可以交稿" : `已核对 ${checked.size} / ${total} 项`;
-  document.getElementById("ckSub").textContent = all ? "AI 负责打草稿，把关的人始终是你。这份清单建议每次交稿前过一遍。" : "把下面每一项都点一遍。全部打勾后自动通关。";
-  const st = document.getElementById("stamp"); st.classList.toggle("on", all); st.innerHTML = all ? "可以<br>交稿" : ic("stamp");
-  if (all) complete("checklist");
-}
-function resetCk() {
-  checked.clear();
-  CHECKLIST.forEach((c, gi) => c[1].forEach((_, i) => document.getElementById(`ck-${gi}-${i}`).classList.remove("on")));
-  CHECKLIST.forEach((c, gi) => { document.getElementById("ckg-" + gi).textContent = "0/" + c[1].length; });
-  document.getElementById("ringPct").textContent = "0%"; document.getElementById("ringArc").setAttribute("stroke-dasharray", "0 214");
-  document.getElementById("ckTitle").textContent = "已核对 0 / 15 项"; document.getElementById("ckSub").textContent = "把下面每一项都点一遍。全部打勾后自动通关。";
-  const st = document.getElementById("stamp"); st.classList.remove("on"); st.innerHTML = ic("stamp");
+  $("deaiCount").innerHTML = `检测到 <b style="color:var(--${cls === "g" ? "green" : cls === "a" ? "amber" : "red"})">${r.n}</b> 处套话`;
+  $("deaiResult").innerHTML = `<div class="result ${cls} fade"><b class="t">${name}</b><div class="txt">${r.html}</div></div>`;
 }
 
-/* ---------- 第六关 ---------- */
-let qi = 0, qp = null, qs = 0, qDone = false;
-function renderQuiz() {
-  const box = document.getElementById("quizBox");
-  if (qDone) {
-    const r = RANKS.find((x) => qs >= x[0]);
-    box.innerHTML = `<div class="rank fade"><div class="ri">${ic(r[3])}</div><small>你的段位</small><h3>${r[1]}</h3><p>${r[2]}</p><div class="nums"><div><b>${qs}</b><span>答对</span></div><div><b>${QUIZ.length - qs}</b><span>答错</span></div><div><b>${Math.round(qs / QUIZ.length * 100)}%</b><span>正确率</span></div></div><div class="acts"><button class="btn ghost" onclick="restartQuiz()">${ic("refresh")}再来一次</button><a class="btn" href="#top">回到顶部 ${ic("arrow")}</a></div></div>`;
-    return;
-  }
-  const q = QUIZ[qi];
-  box.innerHTML = `<div class="fade"><div class="meta"><span>第 ${qi + 1} / ${QUIZ.length} 题</span><span>当前得分 ${qs}</span></div><div class="bar"><i style="width:${(qi + (qp !== null ? 1 : 0)) / QUIZ.length * 100}%"></i></div><h3>${q[0]}</h3><div class="opts">${q[1].map((o, i) => `<button class="opt ${qp !== null && i === q[2] ? "right" : qp === i ? "wrong" : ""}" onclick="choose(${i})"><span class="l">${qp !== null && i === q[2] ? ic("check") : qp === i ? "×" : "ABCD"[i]}</span><span>${o}</span></button>`).join("")}</div>${qp !== null ? `<div class="explain"><span><b style="color:${qp === q[2] ? "var(--green)" : "var(--red)"}">${qp === q[2] ? "答对了！" : "答错了。"}</b>${q[3]}</span><button class="btn" onclick="nextQ()">${qi + 1 >= QUIZ.length ? "看段位" : "下一题"} ${ic("arrow")}</button></div>` : ""}</div>`;
+/* ---------- 启动 ---------- */
+function init() {
+  $("tabs").innerHTML = TABS.map(([k, t]) => `<button class="tab" id="t-${k}" onclick="showTab('${k}')">${t}</button>`).join("");
+  $("app").innerHTML = TABS.map(([k]) => `<section class="panel" id="p-${k}"></section>`).join("");
+  renderGen(); onForm(); renderTypes(); renderLearn(); renderDeai();
+  const h = location.hash.slice(1);
+  showTab(TABS.some(([k]) => k === h) ? h : "gen");
+  let seen = false; try { seen = !!localStorage.getItem("gw-help-seen"); } catch (e) {}
+  if (!seen) setTimeout(openHelp, 500);
 }
-function choose(i) { if (qp !== null) return; qp = i; if (i === QUIZ[qi][2]) qs++; renderQuiz(); }
-function nextQ() { if (qi + 1 >= QUIZ.length) { qDone = true; complete("quiz"); } else { qi++; qp = null; } renderQuiz(); }
-function restartQuiz() { qi = 0; qp = null; qs = 0; qDone = false; renderQuiz(); }
-
-/* ---------- 其他 ---------- */
-const TYPED = ["通知", "工作总结", "领导讲话稿", "会议纪要", "请示", "调研报告"];
-let ti = 0, ts = "", tDel = false;
-function typewriter() {
-  const w = TYPED[ti]; let delay = 90;
-  if (!tDel && ts === w) { tDel = true; delay = 1400; }
-  else if (tDel && ts === "") { tDel = false; ti = (ti + 1) % TYPED.length; delay = 40; }
-  else ts = w.slice(0, ts.length + (tDel ? -1 : 1));
-  const el = document.getElementById("typed"); if (el) el.textContent = ts;
-  setTimeout(typewriter, delay);
-}
-let ticking = false;
-window.addEventListener("scroll", () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => {
-    ticking = false; let cur = "";
-    STAGES.forEach((s) => { const el = document.getElementById(s.id); if (el && el.getBoundingClientRect().top < 160) cur = s.id; });
-    document.querySelectorAll("#navLinks a").forEach((a) => a.classList.toggle("on", a.dataset.id === cur));
-  });
-}, { passive: true });
-
-render();
-typewriter();
-try { if (!localStorage.getItem("gw-help-seen")) setTimeout(openHelp, 600); } catch (e) {}
+init();
 </script>
 </body>
 </html>
